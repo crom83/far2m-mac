@@ -382,6 +382,12 @@ int FilePanels::ProcessKey(FarKey Key)
 		return TRUE;
 	}
 
+	// Esc closes Quick Look if it's open, like in Finder
+	if (Key == KEY_ESC && QuickLook::IsActive()) {
+		QuickLook::Close();
+		return TRUE;
+	}
+
 	struct QuickLookFollower
 	{
 		FilePanels *fp;
