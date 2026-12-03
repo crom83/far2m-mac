@@ -1,3 +1,21 @@
+> [!IMPORTANT]
+> **This branch (`far3`) is a macOS-focused build based on [far2m](https://github.com/shmuz/far2m).**
+>
+> Credits and lineage:
+> - [**far2m**](https://github.com/shmuz/far2m) by shmuz — the base of this branch: far2l with the
+>   FAR3 macro system (LuaMacro) and extended FAR3-style plugin API;
+> - [**far2l**](https://github.com/elfmz/far2l) by elfmz and contributors — the Linux/macOS port of FAR Manager v2 that far2m is forked from;
+> - [**FAR Manager**](https://www.farmanager.com/) — the original file manager by Eugene Roshal and FAR Group.
+>
+> Added here on top of far2m:
+> - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
+>   follows the panel cursor, like in Finder.
+>
+> Developed and tested on macOS only. For Linux/BSD please use the upstream projects above.
+> The original far2m README follows below.
+
+---
+
 # far2m
 A fork of far2l (https://github.com/elfmz/far2l)
 
