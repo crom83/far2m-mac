@@ -45,6 +45,10 @@ class FilePanels:public Frame
 {
 	private:
 		void DisplayObject() override;
+#ifdef __APPLE__
+		std::string QuickLookPath();
+		void QuickLookFollow();
+#endif
 
 	public:
 		Panel *LastLeftFilePanel;

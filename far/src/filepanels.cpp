@@ -54,6 +54,7 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pathmix.hpp"
 #include "dirmix.hpp"
 #include "interf.hpp"
+#include "macos/QuickLook.hpp"
 
 FilePanels::FilePanels():
 	LastLeftFilePanel(nullptr),
@@ -342,10 +343,51 @@ int64_t FilePanels::VMProcess(int OpCode,void *vParam,int64_t iParam)
 	return ActivePanel->VMProcess(OpCode,vParam,iParam);
 }
 
+#ifdef __APPLE__
+// Full path of active panel's current file suitable for Quick Look, or empty string
+std::string FilePanels::QuickLookPath()
+{
+	if (!ActivePanel || !ActivePanel->IsVisible() || ActivePanel->GetType() != FILE_PANEL
+			|| ActivePanel->GetMode() != NORMAL_PANEL)
+		return std::string();
+
+	FARString strName;
+	if (!ActivePanel->GetCurName(strName) || strName.IsEmpty() || TestParentFolderName(strName))
+		return std::string();
+
+	FARString strPath;
+	ActivePanel->GetCurDir(strPath);
+	AddEndSlash(strPath);
+	strPath+= strName;
+	return strPath.GetMB();
+}
+
+void FilePanels::QuickLookFollow()
+{
+	if (QuickLook::IsActive())
+		QuickLook::Follow(QuickLookPath());
+}
+#endif
+
 int FilePanels::ProcessKey(FarKey Key)
 {
 	if (!Key)
 		return TRUE;
+
+#ifdef __APPLE__
+	// Space with empty command line toggles macOS Quick Look for the current file
+	if (Key == KEY_SPACE && ActivePanel->IsVisible() && ActivePanel->GetType() == FILE_PANEL
+			&& ActivePanel->GetMode() == NORMAL_PANEL && CtrlObject->CmdLine->GetLength() == 0) {
+		QuickLook::Toggle(QuickLookPath());
+		return TRUE;
+	}
+
+	struct QuickLookFollower
+	{
+		FilePanels *fp;
+		~QuickLookFollower() { fp->QuickLookFollow(); }
+	} ql_follower{this};
+#endif
 
 	if ((Key==KEY_CTRLLEFT || Key==KEY_CTRLRIGHT || Key==KEY_CTRLNUMPAD4 || Key==KEY_CTRLNUMPAD6
 	        /* || Key==KEY_CTRLUP   || Key==KEY_CTRLDOWN || Key==KEY_CTRLNUMPAD8 || Key==KEY_CTRLNUMPAD2 */) &&
@@ -1031,6 +1073,10 @@ int  FilePanels::ProcessMouse(MOUSE_EVENT_RECORD *MouseEvent)
 		if (!GetAnotherPanel(ActivePanel)->ProcessMouse(MouseEvent))
 			if (!MainKeyBar.ProcessMouse(MouseEvent))
 				CtrlObject->CmdLine->ProcessMouse(MouseEvent);
+
+#ifdef __APPLE__
+	QuickLookFollow();
+#endif
 
 	return TRUE;
 }

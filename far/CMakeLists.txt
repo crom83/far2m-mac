@@ -28,6 +28,7 @@ src/filefilterparams.cpp
 src/FilesSuggestor.cpp
 src/fileowner.cpp
 src/filepanels.cpp
+src/macos/QuickLook.cpp
 src/filestr.cpp
 src/filetype.cpp
 src/fileview.cpp
@@ -230,6 +231,17 @@ target_include_directories(far2m PRIVATE
     ../WinPort)
 
 add_dependencies(far2m bootstrap WinPort)
+
+if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+    # Helper process that shows macOS Quick Look panel (see src/macos/QuickLook.cpp)
+    enable_language(OBJC)
+    add_executable(far2m_quicklook src/macos/far2m_quicklook.m)
+    set_target_properties(far2m_quicklook PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${INSTALL_DIR}")
+    target_compile_options(far2m_quicklook PRIVATE -fobjc-arc)
+    target_link_libraries(far2m_quicklook PRIVATE "-framework Cocoa" "-framework Quartz")
+    add_dependencies(far2m far2m_quicklook)
+endif()
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     SET (WINPORT -Wl,-force_load WinPort wineguts utils)
