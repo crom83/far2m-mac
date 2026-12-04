@@ -14,11 +14,19 @@
 >   key combination directly from macOS, remembers its window size and position as soon as they
 >   change. Keys missing on Mac keyboards come with Fn: Fn+↑/↓ = PgUp/PgDn, Fn+←/→ = Home/End,
 >   Fn+Delete = Delete; Cmd works as Ctrl (Cmd+Fn+↓ = Ctrl+PgDn).
-> - **Finder integration**: open folders and files in far2mac from Finder, the Dock icon and
->   "Open With"; drag files from Finder onto a panel (copy or move) and from a panel out to Finder.
+> - **Finder integration**: open folders and files in far2mac from Finder: "Open in far2mac" in the
+>   context menu (Services), "Open With" for folders, the Dock icon; drag files from Finder onto a
+>   panel (copy or move) and from a panel out to Finder.
+> - **Clipboard with files**: Cmd+C on a panel puts the files on the clipboard as well as their
+>   names, so Finder can paste them; Cmd+V / Cmd+Option+V pastes files copied in Finder into the
+>   panel (copy / move), once turned on in Options > Panel settings.
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
 >   follows the panel cursor, like in Finder.
 > - **Delete to Trash** the way Finder does it: fast, and Finder's Put Back works.
+> - **Progress on the Dock icon** while copying, moving or deleting, and macOS notifications when a
+>   long operation or command ends in the background (Options > Notifications settings).
+> - **Location menu (Alt+F1/F2) as in Finder**: volumes Finder hides are left out, volume names
+>   ("Macintosh HD") in the third column, Del ejects a volume like Finder's Eject.
 > - Lua plugins from [**luafar2m**](https://github.com/shmuz/luafar2m) by shmuz (lfsearch, lfhistory,
 >   lf4ed, lftmp, luapanel, polygon, highlight, filegen) are built and bundled together with far2mac.
 >   luafar2m lives unmodified in `luafar2m/` as a git subtree; the build glue is in
