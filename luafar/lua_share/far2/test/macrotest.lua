@@ -893,7 +893,6 @@ local function test_Far_GetConfig()
     "Panel/Left.Type",
     "Panel/Left.ViewMode",
     "Panel/Left.Visible",
-    "Panel.MacPasteFiles", -- far2mac, macOS only
     "Panel.MaxFilenameIndentation",
     "Panel.MinFilenameIndentation",
     "Panel.RememberLogicalDrives",
@@ -958,7 +957,6 @@ local function test_Far_GetConfig()
     "System.DriveDisconnectMode",
     "System.DriveExceptions",
     "System.DriveMenuMode2",
-    "System.DriveShowHiddenVolumes", -- far2mac, macOS only
     "System.ExcludeCmdHistory",
     "System.FileSearchMode",
     "System.FindAlternateStreams",
@@ -1037,6 +1035,7 @@ local function test_Far_GetConfig()
 
   if jit.os == "OSX" then -- far2mac: options that exist on macOS only
     table.insert(options, "Panel.MacPasteFiles")
+    table.insert(options, "System.DriveShowHiddenVolumes")
   end
 
   asrt.eq(Far.GetConfig("#"), #options)
