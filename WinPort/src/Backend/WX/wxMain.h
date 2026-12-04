@@ -241,6 +241,12 @@ class WinPortFrame: public wxFrame
 	void OnShow(wxShowEvent &show);
 	void OnClose(wxCloseEvent &show);
 	void OnConsoleSaveWindowStateSync(wxCommandEvent& event);
+#ifdef __APPLE__
+	// Like other macOS apps: window size and position are kept as soon as they change
+	wxTimer _mac_geometry_timer;
+	void OnMacGeometryChanged(wxEvent &event);
+	void OnMacGeometryTimer(wxTimerEvent &event);
+#endif
 
 public:
 	WinPortFrame(const wxString& title);

@@ -367,6 +367,12 @@ wxEND_EVENT_TABLE()
 WinPortFrame::WinPortFrame(const wxString& title)
 	: _shown(false),  _menu_bar(nullptr)
 {
+#ifdef __APPLE__
+	_mac_geometry_timer.SetOwner(this);
+	Bind(wxEVT_TIMER, &WinPortFrame::OnMacGeometryTimer, this, _mac_geometry_timer.GetId());
+	Bind(wxEVT_SIZE, &WinPortFrame::OnMacGeometryChanged, this);
+	Bind(wxEVT_MOVE, &WinPortFrame::OnMacGeometryChanged, this);
+#endif
 	long style = wxDEFAULT_FRAME_STYLE;
 	if (g_maximize >= 0 && (_win_state.maximized || g_maximize > 0 || g_broadway)) {
 		style|= wxMAXIMIZE;
@@ -419,8 +425,29 @@ WinPortFrame::WinPortFrame(const wxString& title)
 	}
 }
 
+#ifdef __APPLE__
+void WinPortFrame::OnMacGeometryChanged(wxEvent &event)
+{
+	event.Skip(); // keep wx default handling (panel layout)
+	if (_shown) {
+		_mac_geometry_timer.StartOnce(700); // save once resizing/moving settles
+	}
+}
+
+void WinPortFrame::OnMacGeometryTimer(wxTimerEvent &event)
+{
+	if (_shown && !IsIconized()) {
+		wxCommandEvent dummy;
+		OnConsoleSaveWindowStateSync(dummy);
+	}
+}
+#endif
+
 WinPortFrame::~WinPortFrame()
 {
+#ifdef __APPLE__
+	_mac_geometry_timer.Stop();
+#endif
 	SetMenuBar(nullptr);
 	delete _menu_bar;
 	delete _panel;
