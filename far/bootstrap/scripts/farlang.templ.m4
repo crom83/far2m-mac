@@ -13078,6 +13078,17 @@ FinderMenuAirDrop
 "Надіслати через &AirDrop"
 "Адправіць праз &AirDrop"
 
+FinderMenuTerminal
+"Открыть в &Терминале"
+"Open in Te&rminal"
+"Otevřít v Te&rminálu"
+"Im Te&rminal öffnen"
+"Megnyitás a Te&rminálban"
+"Otwórz w Te&rminalu"
+"Abrir en Te&rminal"
+"Відкрити в &Терміналі"
+"Адкрыць у &Тэрмінале"
+
 MenuSelectGroup
 "Пометить &группу       Gray +"
 "Select &group       Gray +"

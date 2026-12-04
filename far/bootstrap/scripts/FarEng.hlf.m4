@@ -1201,6 +1201,9 @@ files, or the file under the cursor (on #..#: the panel's folder).
    #Send via AirDrop#   Opens the AirDrop window to send the files to a nearby iPhone, iPad or
                       Mac.
 
+   #Open in Terminal#   A new Terminal window in the folder under the cursor, or in the panel's
+                      folder.
+
 @CmdMenu
 $ #Menus: commands menu#
    #Find file#            Search for files in the folders tree,

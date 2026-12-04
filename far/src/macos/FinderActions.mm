@@ -68,6 +68,28 @@ void MacAirDrop(const std::vector<std::string> &files, const std::string &folder
 	}
 }
 
+// As Finder's "New Terminal at Folder": Terminal opens a folder it is given in a new
+// window, cd'ed there
+void MacOpenInTerminal(const std::string &folder)
+{
+	@autoreleasepool {
+		NSString *path = ToNS(folder);
+		NSURL *terminal = [[NSWorkspace sharedWorkspace] URLForApplicationWithBundleIdentifier:@"com.apple.Terminal"];
+		if (!path || !terminal) {
+			return;
+		}
+		NSWorkspaceOpenConfiguration *config = [NSWorkspaceOpenConfiguration configuration];
+		config.activates = YES;
+		[[NSWorkspace sharedWorkspace] openURLs:@[ [NSURL fileURLWithPath:path isDirectory:YES] ]
+			withApplicationAtURL:terminal configuration:config
+			completionHandler:^(NSRunningApplication *app, NSError *error) {
+				if (error) {
+					NSLog(@"far2mac Open in Terminal: %@", error);
+				}
+			}];
+	}
+}
+
 static NSString *AppleScriptString(NSString *s)
 {
 	s = [s stringByReplacingOccurrencesOfString:@"\\" withString:@"\\\\"];

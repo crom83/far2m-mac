@@ -270,12 +270,13 @@ void FinderIntegration::ShowFinderMenu(Panel *panel)
 	if (!panel || panel->GetMode() != NORMAL_PANEL) {
 		return;
 	}
-	enum { FINDER_REVEAL, FINDER_GET_INFO, FINDER_TAGS, FINDER_AIRDROP };
+	enum { FINDER_REVEAL, FINDER_GET_INFO, FINDER_TAGS, FINDER_AIRDROP, FINDER_TERMINAL };
 	MenuDataEx items[] = {
-		{Msg::FinderMenuReveal,  LIF_SELECTED, 0},
-		{Msg::FinderMenuGetInfo, 0,            0},
-		{Msg::FinderMenuTags,    0,            0},
-		{Msg::FinderMenuAirDrop, 0,            0},
+		{Msg::FinderMenuReveal,   LIF_SELECTED, 0},
+		{Msg::FinderMenuGetInfo,  0,            0},
+		{Msg::FinderMenuTags,     0,            0},
+		{Msg::FinderMenuAirDrop,  0,            0},
+		{Msg::FinderMenuTerminal, 0,            0},
 	};
 	VMenu menu(Msg::FinderMenuTitle, items, ARRAYSIZE(items), ScrY - 4);
 	menu.SetFlags(VMENU_WRAPMODE);
@@ -305,6 +306,22 @@ void FinderIntegration::ShowFinderMenu(Panel *panel)
 				another->Redraw();
 			}
 		}
+	} else if (choice == FINDER_TERMINAL) {
+		// The folder under the cursor, else the panel's folder
+		std::string folder = dir.GetMB();
+		FARString cur;
+		struct stat st{};
+		if (panel->GetCurName(cur) && !TestParentFolderName(cur)) {
+			std::string path = folder;
+			if (path.empty() || path.back() != '/') {
+				path+= '/';
+			}
+			path+= cur.GetMB();
+			if (stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) {
+				folder = path;
+			}
+		}
+		MacOpenInTerminal(folder);
 	} else if (choice == FINDER_AIRDROP) {
 		MacAirDrop(files, dir.GetMB());
 	}
