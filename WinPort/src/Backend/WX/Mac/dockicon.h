@@ -12,3 +12,6 @@ public:
 	wxDECLARE_EVENT_TABLE();
 	void OnMenuNewInstance(wxCommandEvent& );
 };
+
+// Starts another far2mac window (process): the Dock menu's "New instance" and Cmd+N
+void MacStartNewInstance();

@@ -480,6 +480,23 @@ WinPortFrame::WinPortFrame(const wxString& title)
 	if (_win_state.pos.y >= 0 && _win_state.pos.y < rc.GetTop()) {
 		_win_state.pos.y = rc.GetTop();
 	}
+#ifdef __APPLE__
+	// Started by Cmd+N or the Dock's "New instance": not exactly over the window that
+	// started it (the same saved position), but cascaded as Mac apps do, down and to the
+	// right, or up and to the left where there is no room
+	if (getenv("FAR2MAC_CASCADE")) {
+		unsetenv("FAR2MAC_CASCADE");
+		const int step = 28;
+		if (_win_state.pos.x + step + _win_state.size.GetWidth() <= rc.GetRight()
+				&& _win_state.pos.y + step + _win_state.size.GetHeight() <= rc.GetBottom()) {
+			_win_state.pos.x+= step;
+			_win_state.pos.y+= step;
+		} else {
+			_win_state.pos.x = std::max(rc.GetLeft(), _win_state.pos.x - step);
+			_win_state.pos.y = std::max(rc.GetTop(), _win_state.pos.y - step);
+		}
+	}
+#endif
 
 	// far2l doesn't need special erase background
 	SetBackgroundStyle(wxBG_STYLE_PAINT);
@@ -1543,7 +1560,7 @@ void WinPortPanel::OnKeyDown( wxKeyEvent& event )
 
 #ifdef __APPLE__
 	if (!event.RawControlDown() && !event.ShiftDown() && !event.MetaDown() && !event.AltDown() && event.CmdDown()
-		&& (uni == 'H' || uni == 'Q' || uni == 'M') ) {
+		&& (uni == 'H' || uni == 'Q' || uni == 'M' || uni == 'N') ) {
 		fprintf(stderr, " Cmd+%lc\n", uni);
 		ResetInputState();
 		event.Skip();
@@ -1552,6 +1569,8 @@ void WinPortPanel::OnKeyDown( wxKeyEvent& event )
 			_frame->Iconize();
 		} else if (uni == 'Q') {
 			_frame->Close();
+		} else if (uni == 'N') { // a new window, as in other Mac apps
+			MacStartNewInstance();
 		} else { // 'H'
 			MacHide();
 			//_frame->Hide();

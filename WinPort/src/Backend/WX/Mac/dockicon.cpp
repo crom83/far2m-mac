@@ -30,6 +30,11 @@ wxMenu *MacDockIcon::CreatePopupMenu()
 
 void MacDockIcon::OnMenuNewInstance(wxCommandEvent& )
 {
+	MacStartNewInstance();
+}
+
+void MacStartNewInstance()
+{
 	wxFileName fn(wxStandardPaths::Get().GetExecutablePath());
 	wxString fn_str = fn.GetPath(wxPATH_GET_VOLUME | wxPATH_GET_SEPARATOR);
 	fn_str+= fn.GetName();
@@ -40,6 +45,7 @@ void MacDockIcon::OnMenuNewInstance(wxCommandEvent& )
 		pid = fork();
 		if (pid == 0) {
 			fprintf(stderr, "%s: %s\n", __FUNCTION__, fn_psz);
+			setenv("FAR2MAC_CASCADE", "1", 1); // see WinPortFrame::WinPortFrame
 			execl(fn_psz, fn_psz, nullptr);
 			fprintf(stderr, "%s: execl error %d\n", __FUNCTION__, errno);
 		}
