@@ -30,6 +30,11 @@ wxMenu *MacDockIcon::CreatePopupMenu()
 
 void MacDockIcon::OnMenuNewInstance(wxCommandEvent& )
 {
+	MacStartNewInstance();
+}
+
+void MacStartNewInstance()
+{
 	wxFileName fn(wxStandardPaths::Get().GetExecutablePath());
 	wxString fn_str = fn.GetPath(wxPATH_GET_VOLUME | wxPATH_GET_SEPARATOR);
 	fn_str+= fn.GetName();

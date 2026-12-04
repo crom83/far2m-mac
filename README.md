@@ -13,7 +13,8 @@
 > - **A real Mac app** (wxWidgets GUI backend, `brew install wxwidgets`): its own window, gets every
 >   key combination directly from macOS, remembers its window size and position as soon as they
 >   change. Keys missing on Mac keyboards come with Fn: Fn+↑/↓ = PgUp/PgDn, Fn+←/→ = Home/End,
->   Fn+Delete = Delete; Cmd works as Ctrl (Cmd+Fn+↓ = Ctrl+PgDn).
+>   Fn+Delete = Delete; Cmd works as Ctrl (Cmd+Fn+↓ = Ctrl+PgDn), except the usual Mac ones:
+>   Cmd+N opens a new window, Cmd+Q quits, Cmd+H hides, Cmd+M minimizes.
 > - **Finder integration**: open folders and files in far2mac from Finder: "Open in far2mac" in the
 >   context menu (Services), "Open With" for folders, the Dock icon; drag files from Finder onto a
 >   panel (copy or move) and from a panel out to Finder.
