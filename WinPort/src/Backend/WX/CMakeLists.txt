@@ -29,6 +29,7 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
         Mac/pasteboard.mm
         Mac/filepasteboard.mm
         Mac/hide.mm
+        Mac/services.mm
         Mac/init.mm
         Mac/displaynotify.mm
         Mac/dockprogress.mm
