@@ -45,6 +45,7 @@ void MacStartNewInstance()
 		pid = fork();
 		if (pid == 0) {
 			fprintf(stderr, "%s: %s\n", __FUNCTION__, fn_psz);
+			setenv("FAR2MAC_CASCADE", "1", 1); // see WinPortFrame::WinPortFrame
 			execl(fn_psz, fn_psz, nullptr);
 			fprintf(stderr, "%s: execl error %d\n", __FUNCTION__, errno);
 		}
