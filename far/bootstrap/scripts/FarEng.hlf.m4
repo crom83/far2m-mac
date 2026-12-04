@@ -1241,6 +1241,8 @@ $ #Menus: options menu#
 
    #Interface settings#    Shows ~interface settings~@InterfSettings@ dialog.
 
+   #Notifications settings# Shows ~notifications settings~@NotificationsSettings@ dialog.
+
    #Input settings#        Shows ~input settings~@InputSettings@ dialog.
 
    #Dialog settings#       Shows ~dialog settings~@DialogSettings@ dialog.
@@ -2211,6 +2213,16 @@ $ #Settings dialog: panel#
                           to disable this option on slow network
                           connections
 
+  #Cmd+V pastes files from#  macOS only. Cmd+V on a file panel copies
+  #the clipboard, as in#    files from the clipboard (copied in Finder,
+  #Finder#                  or with Cmd+C in far2mac) into the panel
+                          folder, Cmd+Option+V moves them. With the
+                          option off, or a non-empty command line,
+                          Cmd+V pastes text into the command line, as
+                          usual in far. Cmd+C always puts the files on
+                          the clipboard along with their names as text,
+                          so Finder can paste them.
+
   #Show column titles#      Enable display of ~file panel~@FilePanel@ column titles.
 
   #Show status line#        Enable display of file panel status line.
@@ -2230,6 +2242,21 @@ $ #Settings dialog: panel#
   #Show sort mode#          Indicate current sort mode in the
   #letter#                  upper left panel corner.
 
+
+@NotificationsSettings
+$ #Notifications settings#
+  Desktop notifications (on macOS, in Notification Center) that FAR2MAC shows when a long
+action ends:
+
+  #Notify on file operation completion#
+  When copying, moving or deleting files is done.
+
+  #Notify on console command completion#
+  When a command run from the command line is done.
+
+  #Notify only if in background#
+  Only while FAR2MAC is not the active window, so finished work is noticed when you have
+switched to another app.
 
 @InterfSettings
 $ #Settings dialog: interface#

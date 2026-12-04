@@ -15,8 +15,22 @@ env:
   BUILD_TYPE: Release
 
 jobs:
-  macos15-arm64:
-    runs-on: macos-15
+  # Apple Silicon is the target; the Intel build runs next to it because GitHub
+  # often has no free arm64 runner for a long time: one green build of the two is
+  # enough to judge a pull request.
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos15-arm64
+            runner: macos-15
+            test_minutes: 3   # upstream: 1 min, but the suite alone takes ~58s there
+          - name: macos15-intel
+            runner: macos-15-intel
+            test_minutes: 6   # slower machines
 
     steps:
       - name: Checkout source
@@ -40,7 +54,7 @@ jobs:
 
       - name: Run LuaMacro test suite (lm:test)
         working-directory: ${{github.workspace}}/_build/install/far2mac.app/Contents/MacOS
-        timeout-minutes: 3   # upstream: 1 min, but the suite alone takes ~58s there
+        timeout-minutes: ${{ matrix.test_minutes }}
         shell: bash
         run: |
           rm -f ./profile/.config/crash.log "$RUNNER_TEMP/far2m_std.log" "$RUNNER_TEMP/far2m_rc"

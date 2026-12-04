@@ -88,6 +88,7 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "DlgGuid.hpp"
 #include "udlist.hpp"
 #include "xlat.hpp"
+#include "macos/FinderIntegration.hpp"
 
 extern std::vector<PanelViewSettings> ViewSettingsArray;
 
@@ -1187,9 +1188,22 @@ int FileList::ProcessKey(FarKey Key)
 				bool FullPath = Key == KEY_CTRLALTINS || Key == KEY_ALTSHIFTINS || Key == KEY_CTRLALTNUMPAD0
 						|| Key == KEY_ALTSHIFTNUMPAD0 || Key == KEY_ALTSHIFTC;
 				bool RealName = (Key & (KEY_CTRL | KEY_ALT)) == (KEY_CTRL | KEY_ALT);
-				CopyNames(FullPath, RealName);
+				// macOS Cmd+C: the same names as text, plus the files themselves for Finder
+				CopyNames(FullPath, RealName, Key == KEY_CTRLC);
 			}
 			return TRUE;
+
+#ifdef __APPLE__
+		// Cmd+V / Cmd+Option+V: files copied in Finder or with Cmd+C are copied /
+		// moved here; with text on the pasteboard the key pastes it as before
+		case KEY_CTRLV:
+		case KEY_CTRLALTV:
+			if (Opt.MacPasteFiles && CmdLength == 0 && PanelMode == NORMAL_PANEL
+					&& FinderIntegration::PasteFilesFromPasteboard(Key == KEY_CTRLALTV)) {
+				return TRUE;
+			}
+			return FALSE;
+#endif
 
 			//			We no longer copy files (as in explorer). But maybe this feature will be resurrected one day.
 			//			Maybe we want it on KEY_CTRLALTINS or KEY_ALTSHIFTINS.
@@ -3790,7 +3804,7 @@ void FileList::CopyFiles()
 	}
 }
 
-void FileList::CopyNames(bool FullPathName, bool RealName)
+void FileList::CopyNames(bool FullPathName, bool RealName, bool WithFiles)
 {
 	OpenPluginInfo Info{};
 	wchar_t *CopyData = nullptr;
@@ -3871,6 +3885,12 @@ void FileList::CopyNames(bool FullPathName, bool RealName)
 		DataSize+= Length;
 	}
 
+#ifdef __APPLE__
+	if (WithFiles && CopyData && FinderIntegration::CopyFilesToPasteboard(this, CopyData)) {
+		free(CopyData);
+		return;
+	}
+#endif
 	CopyToClipboard(CopyData);
 	free(CopyData);
 }
