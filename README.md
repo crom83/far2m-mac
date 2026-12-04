@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> **This branch (`far3`) is a macOS-focused build based on [far2m](https://github.com/shmuz/far2m).**
+> **far2m-mac is a macOS-focused fork of [far2m](https://github.com/shmuz/far2m).**
 >
 > Credits and lineage:
 > - [**far2m**](https://github.com/shmuz/far2m) by shmuz — the base of this branch: far2l with the
