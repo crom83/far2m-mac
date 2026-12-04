@@ -329,7 +329,11 @@ static FARConfig CFG[]
 		L"/System/*;/proc;/proc/*;/sys;/sys/*;/dev;/dev/*;/run;/run/*;/tmp;/snap;/snap/*;"
 		"/private;/private/*;/var/lib/lxcfs;/var/snap/*;/var/spool/cron"},
 	{OST_COMMON, NSecSystem, "DriveColumn2",                 &Opt.ChangeDriveColumn2, L"$U/$T"},
+#ifdef __APPLE__
+	{OST_COMMON, NSecSystem, "DriveColumn3",                 &Opt.ChangeDriveColumn3, L"$S$L"},
+#else
 	{OST_COMMON, NSecSystem, "DriveColumn3",                 &Opt.ChangeDriveColumn3, L"$S$D"},
+#endif
 
 	{OST_COMMON, NSecSystem, "AutoUpdateRemoteDrive",        &Opt.AutoUpdateRemoteDrive, true},
 	{OST_COMMON, NSecSystem, "FileSearchMode",               &Opt.FindOpt.FileSearchMode, FINDAREA_FROM_CURRENT},
