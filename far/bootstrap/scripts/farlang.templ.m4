@@ -1891,15 +1891,15 @@ upd:"Panels: files via system types (xdg-open)"
 upd:"Panels: files via system types (xdg-open)"
 
 ConfigSaveHistoryOptAssFar
-"Панели: файлы по ассоциациям &типов far2m"
-"Panels: files via &far2m associations"
-upd:"Panels: files via far2m associations"
-upd:"Panels: files via far2m associations"
-upd:"Panels: files via far2m associations"
-upd:"Panels: files via far2m associations"
-upd:"Panels: files via far2m associations"
-upd:"Panels: files via far2m associations"
-upd:"Panels: files via far2m associations"
+"Панели: файлы по ассоциациям &типов far2mac"
+"Panels: files via &far2mac associations"
+upd:"Panels: files via far2mac associations"
+upd:"Panels: files via far2mac associations"
+upd:"Panels: files via far2mac associations"
+upd:"Panels: files via far2mac associations"
+upd:"Panels: files via far2mac associations"
+upd:"Panels: files via far2mac associations"
+upd:"Panels: files via far2mac associations"
 
 ConfigSaveHistoryOptExecPanel
 "Панели: испол&няемые файлы"
@@ -5686,15 +5686,15 @@ upd:"Closing back shell."
 
 VTStopTip
 l:
-"Подсказка: чтобы закрыть far2m - введите 'exit far'."
-"TIP: To close far2m - type 'exit far'."
-upd:"TIP: To close far2m - type 'exit far'."
-upd:"TIP: To close far2m - type 'exit far'."
-upd:"TIP: To close far2m - type 'exit far'."
-upd:"TIP: To close far2m - type 'exit far'."
-upd:"TIP: To close far2m - type 'exit far'."
-"Підказка: щоб закрити far2m - введіть 'exit far'."
-"Падказка: каб зачыніць far2m - увядзіце 'exit far'."
+"Подсказка: чтобы закрыть far2mac - введите 'exit far'."
+"TIP: To close far2mac - type 'exit far'."
+upd:"TIP: To close far2mac - type 'exit far'."
+upd:"TIP: To close far2mac - type 'exit far'."
+upd:"TIP: To close far2mac - type 'exit far'."
+upd:"TIP: To close far2mac - type 'exit far'."
+upd:"TIP: To close far2mac - type 'exit far'."
+"Підказка: щоб закрити far2mac - введіть 'exit far'."
+"Падказка: каб зачыніць far2mac - увядзіце 'exit far'."
 
 VTStartTipNoCmdTitle
 l:
