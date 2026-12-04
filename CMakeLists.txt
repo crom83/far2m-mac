@@ -461,3 +461,36 @@ execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink far2m ${PROJECT_BINAR
 install(FILES "${PROJECT_BINARY_DIR}/far/far2m_askpass" DESTINATION "lib/far2m" COMPONENT system)
 install(FILES "${PROJECT_BINARY_DIR}/far/far2m_sudoapp" DESTINATION "lib/far2m" COMPONENT system)
 install(FILES "${PROJECT_BINARY_DIR}/far/far2medit" DESTINATION "bin" COMPONENT base)
+
+##############################
+# macOS: sign far2m.app after every build with a stable identity, so macOS
+# privacy permissions (Downloads, Desktop, Finder automation) survive rebuilds.
+# Set locally: -DMACOS_CODESIGN_IDENTITY="<name or SHA-1 from security find-identity -v -p codesigning>"
+
+if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+    set(MACOS_CODESIGN_IDENTITY "" CACHE STRING "Identity to sign far2m.app with after build (empty: keep ad-hoc signature)")
+    if (MACOS_CODESIGN_IDENTITY)
+        function(far2m_collect_targets out dir)
+            get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
+            get_property(subdirs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+            foreach(sub ${subdirs})
+                far2m_collect_targets(sub_targets "${sub}")
+                list(APPEND targets ${sub_targets})
+            endforeach()
+            set(${out} ${targets} PARENT_SCOPE)
+        endfunction()
+        far2m_collect_targets(far2m_all_targets "${CMAKE_SOURCE_DIR}")
+
+        add_custom_target(macos_codesign ALL
+            COMMAND "${CMAKE_SOURCE_DIR}/packaging/osx/codesign-bundle.sh" "${APP_DIR}/${APP_NAME}.app" "${MACOS_CODESIGN_IDENTITY}"
+            COMMENT "Signing ${APP_NAME}.app"
+            VERBATIM)
+        foreach(t ${far2m_all_targets})
+            get_target_property(t_type ${t} TYPE)
+            if (NOT t_type STREQUAL "INTERFACE_LIBRARY")
+                add_dependencies(macos_codesign ${t})
+            endif()
+        endforeach()
+        message(STATUS "far2m.app will be signed with '${MACOS_CODESIGN_IDENTITY}'")
+    endif()
+endif()
