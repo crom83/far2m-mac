@@ -17,6 +17,9 @@
 #include "ConfigRW.hpp"
 #include "HotkeyLetterDialog.hpp"
 #include "MountInfo.h"
+#ifdef __APPLE__
+#include "macos/Volumes.hpp"
+#endif
 
 namespace Mounts
 {
@@ -137,6 +140,15 @@ namespace Mounts
 
 		val = mp.device;
 		ReplaceStrings(str, L"$D", val);
+		// volume name (macOS), or the mountpoint's last component
+		std::string label = mp.label;
+		if (label.empty()) {
+			const size_t slash = mp.path.rfind('/');
+			label = (slash == std::string::npos || slash + 1 == mp.path.size())
+				? mp.path : mp.path.substr(slash + 1);
+		}
+		val = label;
+		ReplaceStrings(str, L"$L", val);
 	}
 
 	class Aligner
@@ -280,6 +292,18 @@ namespace Mounts
 
 	bool Unmount(const FARString &path, bool force)
 	{
+#ifdef __APPLE__
+		// As Finder's Eject, with macOS's own message if the volume is busy
+		std::string error;
+		bool busy = false;
+		if (!MacEjectVolume(path.GetMB().c_str(), force, error, busy)) {
+			const FARString err_text(error);
+			Message(MSG_WARNING, 1, Msg::Error, path.CPtr(),
+				busy ? Msg::MountsVolumeBusy.CPtr() : err_text.CPtr(), Msg::Ok);
+			return false;
+		}
+		return true;
+#endif
 		std::string cmd = GetMyScriptQuoted("unmount.sh");
 		cmd+= " \"";
 		cmd+= EscapeCmdStr(Wide2MB(path));

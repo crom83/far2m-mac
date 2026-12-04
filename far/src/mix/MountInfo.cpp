@@ -24,6 +24,9 @@
 #include <mutex>
 #include <atomic>
 #include <condition_variable>
+#ifdef __APPLE__
+# include <sys/attr.h>
+#endif
 #include "MountInfo.h"
 #include <ScopeHelpers.h>
 #include <Threaded.h>
@@ -122,6 +125,30 @@ struct Mountpoints : std::vector<Mountpoint>
 };
 
 static std::atomic<unsigned int> s_mount_info_threads{0};
+
+#ifdef __APPLE__
+static std::string VolumeName(const char *path)
+{
+	struct attrlist al{};
+	al.bitmapcount = ATTR_BIT_MAP_COUNT;
+	al.volattr = ATTR_VOL_INFO | ATTR_VOL_NAME;
+	struct {
+		uint32_t length;
+		attrreference_t name;
+		char buf[MAXPATHLEN + 1];
+	} __attribute__((aligned(4), packed)) ab{};
+	if (getattrlist(path, &al, &ab, sizeof(ab), 0) != 0) {
+		return std::string();
+	}
+	const char *name = ((const char *)&ab.name) + ab.name.attr_dataoffset;
+	const char *end = ((const char *)&ab) + sizeof(ab);
+	if (name >= end || ab.name.attr_length == 0) {
+		return std::string();
+	}
+	return std::string(name, strnlen(name, std::min<size_t>(ab.name.attr_length, end - name)));
+}
+#endif
+
 
 class ThreadedStatFS : Threaded
 {
@@ -277,6 +304,14 @@ MountInfo::MountInfo(bool for_location_menu)
 		if (r > 0) {
 			buf.resize(r);
 			for (const auto &fs : buf) {
+#ifdef __APPLE__
+				// Volumes Finder does not show either: system volumes under
+				// /System/Volumes, Recovery, Xcode simulator images and so on
+				if (for_location_menu && !Opt.ChangeDriveShowHiddenVolumes
+						&& (fs.f_flags & MNT_DONTBROWSE) != 0) {
+					continue;
+				}
+#endif
 				if (!for_location_menu || !lme.Match(fs.f_mntonname)) {
 					_mountpoints->emplace_back(Mountpoint{
 						fs.f_mntonname,
@@ -289,6 +324,13 @@ MountInfo::MountInfo(bool for_location_menu)
 						((unsigned long long)fs.f_bavail) * fs.f_bsize, // ThreadedStatFS will set true nums
 						((unsigned long long)fs.f_bfree) * fs.f_bsize  // ...
 					});
+#ifdef __APPLE__
+					// Local volumes only: asking a hung network volume would block
+					// the menu (their names are their folder names anyway)
+					if (for_location_menu && (fs.f_flags & MNT_LOCAL) != 0) {
+						_mountpoints->back().label = VolumeName(fs.f_mntonname);
+					}
+#endif
 				}
 			}
 		}

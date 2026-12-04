@@ -285,6 +285,12 @@ static void ConfigureChangeDriveMode()
 	auto ShowMountsItem =
 			Builder.AddCheckbox(Msg::ChangeDriveShowMounts, &Opt.ChangeDriveMode, DRIVE_SHOW_MOUNTS);
 
+#ifdef __APPLE__
+	auto ShowHiddenItem = Builder.AddCheckbox(Msg::ChangeDriveShowHiddenVolumes, &Opt.ChangeDriveShowHiddenVolumes);
+	ShowHiddenItem->Indent(4);
+	Builder.LinkFlags(ShowMountsItem, ShowHiddenItem, DIF_DISABLE);
+#endif
+
 	auto EditItem = Builder.AddEditField(&Opt.ChangeDriveExceptions, 28);
 	Builder.LinkFlags(ShowMountsItem, EditItem, DIF_DISABLE);
 	Builder.AddTextBefore(EditItem, Msg::ChangeDriveExceptions);

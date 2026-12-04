@@ -16,6 +16,10 @@ struct Mountpoint
 	volatile unsigned long long total;
 	volatile unsigned long long avail;
 	volatile unsigned long long free_;
+
+	// volume name as Finder shows it ("Macintosh HD", a USB stick's label): macOS,
+	// local volumes, location menu only; for the location menu's $L
+	std::string label;
 };
 
 struct Mountpoints;

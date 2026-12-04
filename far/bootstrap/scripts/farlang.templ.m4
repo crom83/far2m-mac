@@ -13963,6 +13963,17 @@ ChangeDriveMenuFooter
 "Ins,Del,Shift+Del,F4,F9"
 "Ins,Del,Shift+Del,F4,F9"
 
+ChangeDriveShowHiddenVolumes
+"Показывать тома, &скрытые в Finder"
+"Show volumes &hidden by Finder"
+"Zobrazit svazky skryté ve Finderu"
+"Im Finder ausgeblendete Volumes anzeigen"
+"A Finderben rejtett kötetek megjelenítése"
+"Pokaż woluminy ukryte w Finderze"
+"Mostrar volúmenes ocultos en Finder"
+"Показувати томи, при&ховані у Finder"
+"Паказваць тамы, &схаваныя ў Finder"
+
 ChangeDriveExceptions
 "Исключения:    "
 upd:"Exceptions:   "
@@ -18196,6 +18207,17 @@ l:
 "Asignar tecla rápida a plugin"
 "Призначення гарячої клавіші"
 "Прызначэнне хуткай клавішы"
+
+MountsVolumeBusy
+"Том используется приложением. Shift+Del отключит его принудительно."
+"The volume is in use by an application. Shift+Del ejects it anyway."
+"Svazek používá aplikace. Shift+Del jej vysune i tak."
+"Das Volume wird von einem Programm verwendet. Shift+Entf wirft es trotzdem aus."
+"A kötetet egy alkalmazás használja. A Shift+Del mindenképp kiadja."
+"Wolumin jest używany przez aplikację. Shift+Del wysunie go mimo to."
+"Una aplicación está usando el volumen. Shift+Supr lo expulsa de todos modos."
+"Том використовується програмою. Shift+Del від'єднає його примусово."
+"Том выкарыстоўваецца праграмай. Shift+Del адлучыць яго прымусова."
 
 LocationHotKeyTitle
 l:
