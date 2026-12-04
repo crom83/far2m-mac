@@ -376,8 +376,27 @@ class MacFileDropTarget : public wxFileDropTarget
 public:
 	MacFileDropTarget(WinPortPanel *panel) : _panel(panel) {}
 
+	virtual wxDragResult OnDragOver(wxCoord x, wxCoord y, wxDragResult def) override
+	{
+		if (_panel->IsMacDraggingOut()) {
+			_panel->OnMacOwnDragOver(x, y);
+		}
+		return def;
+	}
+
+	virtual void OnLeave() override
+	{
+		if (_panel->IsMacDraggingOut()) {
+			_panel->OnMacOwnDragLeave();
+		}
+	}
+
 	virtual bool OnDropFiles(wxCoord x, wxCoord y, const wxArrayString &filenames) override
 	{
+		if (_panel->IsMacDraggingOut()) {
+			_panel->OnMacOwnDrop(x, y);
+			return true;
+		}
 		return _panel->OnMacDropFiles(x, y, filenames);
 	}
 };
@@ -1922,22 +1941,77 @@ bool WinPortPanel::MacTryDragOut(wxMouseEvent &event)
 	free(list);
 
 	_mac_drag_out_done = true;
+	_mac_dragging_out = true;
+	_mac_own_drop_done = false;
+	_mac_own_drag_cell = COORD{-1, -1};
+	// Out of the window: far's "Copy <file>" hint goes away (far removes it
+	// and redraws the panel when its drag comes back to the press cell)
+	MacSendMouse(_mac_press_cell, true);
+
 	wxDropSource source(data, this);
 	const wxDragResult result = source.DoDragDrop(wxDrag_AllowMove);
-	fprintf(stderr, "MacTryDragOut: %u file(s), result=%d\n", (unsigned)count, (int)result);
+	_mac_dragging_out = false;
+	fprintf(stderr, "MacTryDragOut: %u file(s), result=%d, own_drop=%d\n",
+		(unsigned)count, (int)result, (int)_mac_own_drop_done);
 
-	// The drag session ate the button release. Bring far's own drag back to
-	// the press cell first (far removes its "Copy <file>" hint and redraws the
-	// panel on that move), then release there, so it ends without copying.
-	INPUT_RECORD ir[2]{};
-	ir[0].EventType = ir[1].EventType = MOUSE_EVENT;
-	ir[0].Event.MouseEvent.dwEventFlags = MOUSE_MOVED;
-	ir[0].Event.MouseEvent.dwButtonState = _mouse_state;
-	_mouse_state&= ~FROM_LEFT_1ST_BUTTON_PRESSED;
-	ir[1].Event.MouseEvent.dwButtonState = _mouse_state;
-	ir[0].Event.MouseEvent.dwMousePosition = ir[1].Event.MouseEvent.dwMousePosition = _mac_press_cell;
-	wxConsoleInputShim::Enqueue(ir, 2);
+	if (!_mac_own_drop_done) {
+		// Dropped elsewhere or cancelled; the drag session ate the button release:
+		// end far's own drag at the press cell, so it copies nothing.
+		MacSendMouse(_mac_press_cell, true);
+		_mouse_state&= ~FROM_LEFT_1ST_BUTTON_PRESSED;
+		MacSendMouse(_mac_press_cell, false);
+	}
 	return true;
+}
+
+COORD WinPortPanel::MacCellFromPoint(wxCoord x, wxCoord y)
+{
+	unsigned int width = 80, height = 25;
+	g_winport_con_out->GetSize(width, height);
+	COORD out;
+	out.X = (SHORT)std::min((unsigned)std::max(0, (int)x) / std::max(1u, _paint_context.FontWidth()), width - 1);
+	out.Y = (SHORT)std::min((unsigned)std::max(0, (int)y) / std::max(1u, _paint_context.FontHeight()), height - 1);
+	return out;
+}
+
+// A mouse move (left_held) or a left button release at cell, as far sees mouse input
+void WinPortPanel::MacSendMouse(COORD cell, bool left_held)
+{
+	INPUT_RECORD ir{MOUSE_EVENT};
+	if (left_held) {
+		ir.Event.MouseEvent.dwEventFlags = MOUSE_MOVED;
+		ir.Event.MouseEvent.dwButtonState = _mouse_state | FROM_LEFT_1ST_BUTTON_PRESSED;
+	} else {
+		ir.Event.MouseEvent.dwButtonState = _mouse_state & ~FROM_LEFT_1ST_BUTTON_PRESSED;
+	}
+	ir.Event.MouseEvent.dwMousePosition = cell;
+	wxConsoleInputShim::Enqueue(&ir, 1);
+}
+
+// Our own drag back over the window: far's drag continues, its hint follows the pointer
+void WinPortPanel::OnMacOwnDragOver(wxCoord x, wxCoord y)
+{
+	const COORD cell = MacCellFromPoint(x, y);
+	if (cell.X != _mac_own_drag_cell.X || cell.Y != _mac_own_drag_cell.Y) {
+		_mac_own_drag_cell = cell;
+		MacSendMouse(cell, true);
+	}
+}
+
+void WinPortPanel::OnMacOwnDragLeave()
+{
+	_mac_own_drag_cell = COORD{-1, -1};
+	MacSendMouse(_mac_press_cell, true);
+}
+
+// Our own drag dropped back on the window: far finishes its drag there (copy to the other panel etc.)
+void WinPortPanel::OnMacOwnDrop(wxCoord x, wxCoord y)
+{
+	const COORD cell = MacCellFromPoint(x, y);
+	_mac_own_drop_done = true;
+	MacSendMouse(cell, true);
+	_mouse_state&= ~FROM_LEFT_1ST_BUTTON_PRESSED;
+	MacSendMouse(cell, false);
 }
 #endif
 
