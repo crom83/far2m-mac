@@ -2133,6 +2133,17 @@ ConfigAutoUpdateRemoteDrive
 "Автооновлення м&ережевих дисків"
 "Самаабнаўленне с&еткавых дыскаў"
 
+ConfigMacPasteFiles
+"Cmd+V вставляет файлы из буфера, &как в Finder"
+"Cmd+V &pastes files from the clipboard, as in Finder"
+"Cmd+V vkládá soubory ze schránky jako ve Finderu"
+"Cmd+V fügt Dateien aus der Zwischenablage ein wie im Finder"
+"Cmd+V fájlokat illeszt be a vágólapról, mint a Finder"
+"Cmd+V wkleja pliki ze schowka jak w Finderze"
+"Cmd+V pega archivos del portapapeles como en Finder"
+"Cmd+V вставляє файли з буфера, як у Finder"
+"Cmd+V устаўляе файлы з буфера, як у Finder"
+
 ConfigShowColumns
 "Показывать &заголовки колонок"
 "Show &column titles"

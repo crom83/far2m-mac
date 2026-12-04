@@ -2211,6 +2211,16 @@ $ #Settings dialog: panel#
                           to disable this option on slow network
                           connections
 
+  #Cmd+V pastes files from#  macOS only. Cmd+V on a file panel copies
+  #the clipboard, as in#    files from the clipboard (copied in Finder,
+  #Finder#                  or with Cmd+C in far2mac) into the panel
+                          folder, Cmd+Option+V moves them. With the
+                          option off, or a non-empty command line,
+                          Cmd+V pastes text into the command line, as
+                          usual in far. Cmd+C always puts the files on
+                          the clipboard along with their names as text,
+                          so Finder can paste them.
+
   #Show column titles#      Enable display of ~file panel~@FilePanel@ column titles.
 
   #Show status line#        Enable display of file panel status line.
