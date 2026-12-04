@@ -1,8 +1,11 @@
 /*
-OpenPath.cpp
+FinderIntegration.cpp
 
-macOS: open a folder or file that Finder/Dock handed to far2m.app
+macOS: paths that Finder hands to far2m.app.
+
+Far2mMacOpenPath: a folder or file opened with far2m.app
 (drag onto the Dock icon, "Open With", `open -a far2m.app <path>`).
+Far2mMacDropFiles: files dragged from Finder onto the far2m window.
 
 The GUI backend receives the path on the main (Cocoa) thread and queues a
 CALLBACK_EVENT into the console input; when far dequeues it, on far's own
@@ -61,6 +64,26 @@ extern "C" __attribute__ ((visibility("default"))) void Far2mMacOpenPath(const c
 		seq+= L", " + LuaLongString(name);
 	}
 	seq+= L")";
+
+	CtrlObject->Macro.PostNewMacro(seq.c_str(), 0);
+}
+
+// Files dropped on the console cell (column, row): the dialog and the copying
+// live in Lua, luafar/lua_share/macos/drop.lua
+extern "C" __attribute__ ((visibility("default"))) void Far2mMacDropFiles(const char *const *paths, int count, int column, int row)
+{
+	if (!CtrlObject || !paths || count <= 0) {
+		return;
+	}
+
+	std::wstring seq = L"require(\"macos.drop\").Drop({";
+	for (int i = 0; i < count; ++i) {
+		if (paths[i] && *paths[i]) {
+			seq+= LuaLongString(MB2Wide(paths[i]));
+			seq+= L",";
+		}
+	}
+	seq+= L"}, " + std::to_wstring(column) + L", " + std::to_wstring(row) + L")";
 
 	CtrlObject->Macro.PostNewMacro(seq.c_str(), 0);
 }

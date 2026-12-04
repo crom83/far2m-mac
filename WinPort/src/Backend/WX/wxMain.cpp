@@ -318,7 +318,7 @@ bool WinPortApp::OnInit()
 }
 
 #ifdef __APPLE__
-// Runs on far's thread when it dequeues the event, see far/src/macos/OpenPath.cpp
+// Runs on far's thread when it dequeues the event, see far/src/macos/FinderIntegration.cpp
 static void MacOpenPathCallback(void *context)
 {
 	std::unique_ptr<std::string> path(static_cast<std::string *>(context));
@@ -345,6 +345,42 @@ void WinPortApp::MacOpenFiles(const wxArrayString &fileNames)
 		g_winport_frame->Raise();
 	}
 }
+
+// Files dragged from Finder onto the window, see far/src/macos/FinderIntegration.cpp
+struct MacDroppedFiles
+{
+	std::vector<std::string> paths;
+	int column, row;
+};
+
+static void MacDropFilesCallback(void *context)
+{
+	std::unique_ptr<MacDroppedFiles> dropped(static_cast<MacDroppedFiles *>(context));
+	typedef void (*Far2mMacDropFiles_t)(const char *const *paths, int count, int column, int row);
+	static Far2mMacDropFiles_t s_drop_files = (Far2mMacDropFiles_t)dlsym(RTLD_DEFAULT, "Far2mMacDropFiles");
+	if (!s_drop_files) {
+		fprintf(stderr, "MacDropFilesCallback: Far2mMacDropFiles not found\n");
+		return;
+	}
+	std::vector<const char *> paths;
+	for (const auto &path : dropped->paths) {
+		paths.emplace_back(path.c_str());
+	}
+	s_drop_files(paths.data(), (int)paths.size(), dropped->column, dropped->row);
+}
+
+class MacFileDropTarget : public wxFileDropTarget
+{
+	WinPortPanel *_panel;
+
+public:
+	MacFileDropTarget(WinPortPanel *panel) : _panel(panel) {}
+
+	virtual bool OnDropFiles(wxCoord x, wxCoord y, const wxArrayString &filenames) override
+	{
+		return _panel->OnMacDropFiles(x, y, filenames);
+	}
+};
 #endif
 
 ////////////////////////////////////////// frame
@@ -655,6 +691,9 @@ WinPortPanel::WinPortPanel(WinPortFrame *frame, const wxPoint& pos, const wxSize
 	_periodic_timer->Start(g_TIMER_PERIOD);
 	OnConsoleOutputTitleChanged();
 	_resize_pending = RP_INSTANT;
+#ifdef __APPLE__
+	SetDropTarget(new MacFileDropTarget(this));
+#endif
 }
 
 WinPortPanel::~WinPortPanel()
@@ -706,6 +745,31 @@ void WinPortPanel::OnInitialized( wxCommandEvent& event )
 		tmp->Start(this);
 	}
 }
+
+#ifdef __APPLE__
+bool WinPortPanel::OnMacDropFiles(wxCoord x, wxCoord y, const wxArrayString &filenames)
+{
+	if (filenames.empty() || !_app_entry_started) {
+		return false;
+	}
+	// same cell mapping as mouse events
+	std::unique_ptr<MacDroppedFiles> dropped(new MacDroppedFiles);
+	dropped->column = std::max(0, (int)x) / std::max(1u, _paint_context.FontWidth());
+	dropped->row = std::max(0, (int)y) / std::max(1u, _paint_context.FontHeight());
+	for (const auto &name : filenames) {
+		dropped->paths.emplace_back(name.utf8_str());
+	}
+	fprintf(stderr, "OnMacDropFiles: %u file(s) at cell %d.%d\n",
+		(unsigned)dropped->paths.size(), dropped->column, dropped->row);
+
+	INPUT_RECORD ir{CALLBACK_EVENT};
+	ir.Event.CallbackEvent.Function = MacDropFilesCallback;
+	ir.Event.CallbackEvent.Context = dropped.release();
+	wxConsoleInputShim::Enqueue(&ir, 1);
+	_frame->Raise();
+	return true;
+}
+#endif
 
 bool WinPortPanel::OnConsoleSetFKeyTitles(const char **titles)
 {

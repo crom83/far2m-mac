@@ -19,6 +19,7 @@
 #include <wx/debug.h>
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
+#include <wx/dnd.h>
 
 #include "ExclusiveHotkeys.h"
 #include <set>
@@ -196,6 +197,9 @@ public:
 	virtual void OnTouchbarKey(bool alternate, int index);
 	void SetClientCharSize(int cw, int ch);
 	virtual void *OnConsoleGetNativeWindowHandle() override;
+#ifdef __APPLE__
+	bool OnMacDropFiles(wxCoord x, wxCoord y, const wxArrayString &filenames);
+#endif
 };
 
 ///////////////////////////////////////////
