@@ -88,6 +88,7 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "DlgGuid.hpp"
 #include "udlist.hpp"
 #include "xlat.hpp"
+#include "macos/FinderIntegration.hpp"
 
 extern std::vector<PanelViewSettings> ViewSettingsArray;
 
@@ -1183,6 +1184,12 @@ int FileList::ProcessKey(FarKey Key)
 			}
 			// if (FileCount>0 && SetCurPath()) // ?????
 			SetCurPath();
+#ifdef __APPLE__
+			// Cmd+C: the files themselves, as in Finder (names still go as text)
+			if (Key == KEY_CTRLC && FinderIntegration::CopyFilesToPasteboard(this)) {
+				return TRUE;
+			}
+#endif
 			{
 				bool FullPath = Key == KEY_CTRLALTINS || Key == KEY_ALTSHIFTINS || Key == KEY_CTRLALTNUMPAD0
 						|| Key == KEY_ALTSHIFTNUMPAD0 || Key == KEY_ALTSHIFTC;
@@ -1190,6 +1197,18 @@ int FileList::ProcessKey(FarKey Key)
 				CopyNames(FullPath, RealName);
 			}
 			return TRUE;
+
+#ifdef __APPLE__
+		// Cmd+V / Cmd+Option+V: files copied in Finder or with Cmd+C are copied /
+		// moved here; with text on the pasteboard the key pastes it as before
+		case KEY_CTRLV:
+		case KEY_CTRLALTV:
+			if (CmdLength == 0 && PanelMode == NORMAL_PANEL
+					&& FinderIntegration::PasteFilesFromPasteboard(Key == KEY_CTRLALTV)) {
+				return TRUE;
+			}
+			return FALSE;
+#endif
 
 			//			We no longer copy files (as in explorer). But maybe this feature will be resurrected one day.
 			//			Maybe we want it on KEY_CTRLALTINS or KEY_ALTSHIFTINS.

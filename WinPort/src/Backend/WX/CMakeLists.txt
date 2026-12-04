@@ -27,6 +27,7 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
         Mac/touchbar.mm
         Mac/dockicon.cpp
         Mac/pasteboard.mm
+        Mac/filepasteboard.mm
         Mac/hide.mm
         Mac/init.mm
         Mac/displaynotify.mm
