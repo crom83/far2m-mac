@@ -13023,6 +13023,17 @@ FinderMenuGetInfo
 "&Властивості"
 "&Уласцівасці"
 
+FinderMenuAirDrop
+"Отправить через &AirDrop"
+"Send via &AirDrop"
+"Odeslat přes &AirDrop"
+"Über &AirDrop senden"
+"Küldés &AirDroppal"
+"Wyślij przez &AirDrop"
+"Enviar por &AirDrop"
+"Надіслати через &AirDrop"
+"Адправіць праз &AirDrop"
+
 MenuSelectGroup
 "Пометить &группу       Gray +"
 "Select &group       Gray +"

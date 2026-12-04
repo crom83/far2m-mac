@@ -213,10 +213,11 @@ void FinderIntegration::ShowFinderMenu(Panel *panel)
 	if (!panel || panel->GetMode() != NORMAL_PANEL) {
 		return;
 	}
-	enum { FINDER_REVEAL, FINDER_GET_INFO };
+	enum { FINDER_REVEAL, FINDER_GET_INFO, FINDER_AIRDROP };
 	MenuDataEx items[] = {
 		{Msg::FinderMenuReveal,  LIF_SELECTED, 0},
 		{Msg::FinderMenuGetInfo, 0,            0},
+		{Msg::FinderMenuAirDrop, 0,            0},
 	};
 	VMenu menu(Msg::FinderMenuTitle, items, ARRAYSIZE(items), ScrY - 4);
 	menu.SetFlags(VMENU_WRAPMODE);
@@ -235,5 +236,7 @@ void FinderIntegration::ShowFinderMenu(Panel *panel)
 		MacRevealInFinder(files, dir.GetMB());
 	} else if (choice == FINDER_GET_INFO) {
 		MacFinderGetInfo(files, dir.GetMB());
+	} else if (choice == FINDER_AIRDROP) {
+		MacAirDrop(files, dir.GetMB());
 	}
 }
