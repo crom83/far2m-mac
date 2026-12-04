@@ -60,6 +60,9 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "codepage.hpp"
 #include "ConfigOpt.hpp"
 #include "MaskGroups.hpp"
+#ifdef __APPLE__
+#include "macos/FinderIntegration.hpp"
+#endif
 
 enum enumMenus
 {
@@ -114,6 +117,9 @@ enum enumFilesMenu
 	MENU_FILES_CHATTR,
 	MENU_FILES_APPLYCOMMAND,
 	MENU_FILES_DESCRIBE,
+#ifdef __APPLE__
+	MENU_FILES_FINDER,
+#endif
 	MENU_FILES_SEPARATOR3,
 	MENU_FILES_SELECTGROUP,
 	MENU_FILES_UNSELECTGROUP,
@@ -245,6 +251,9 @@ void ShellOptions(int LastCommand, MOUSE_EVENT_RECORD *MouseEvent)
 		{Msg::MenuChattr,           0,             KEY_CTRLALTA},
 		{Msg::MenuApplyCommand,     0,             KEY_CTRLG   },
 		{Msg::MenuDescribe,         0,             KEY_CTRLZ   },
+#ifdef __APPLE__
+		{Msg::MenuFinder,           0,             0           },
+#endif
 		{L"",                       LIF_SEPARATOR, 0           },
 		{Msg::MenuSelectGroup,      0,             KEY_ADD     },
 		{Msg::MenuUnselectGroup,    0,             KEY_SUBTRACT},
@@ -442,6 +451,11 @@ void ShellOptions(int LastCommand, MOUSE_EVENT_RECORD *MouseEvent)
 				case MENU_FILES_DESCRIBE:    // Describe files
 					CtrlObject->Cp()->ActivePanel->ProcessKey(KEY_CTRLZ);
 					break;
+#ifdef __APPLE__
+				case MENU_FILES_FINDER:    // Finder tools
+					FinderIntegration::ShowFinderMenu(CtrlObject->Cp()->ActivePanel);
+					break;
+#endif
 				case MENU_FILES_SELECTGROUP:    // Select group
 					CtrlObject->Cp()->ActivePanel->ProcessKey(KEY_ADD);
 					break;
