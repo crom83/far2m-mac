@@ -1543,7 +1543,7 @@ void WinPortPanel::OnKeyDown( wxKeyEvent& event )
 
 #ifdef __APPLE__
 	if (!event.RawControlDown() && !event.ShiftDown() && !event.MetaDown() && !event.AltDown() && event.CmdDown()
-		&& (uni == 'H' || uni == 'Q' || uni == 'M') ) {
+		&& (uni == 'H' || uni == 'Q' || uni == 'M' || uni == 'N') ) {
 		fprintf(stderr, " Cmd+%lc\n", uni);
 		ResetInputState();
 		event.Skip();
@@ -1552,6 +1552,8 @@ void WinPortPanel::OnKeyDown( wxKeyEvent& event )
 			_frame->Iconize();
 		} else if (uni == 'Q') {
 			_frame->Close();
+		} else if (uni == 'N') { // a new window, as in other Mac apps
+			MacStartNewInstance();
 		} else { // 'H'
 			MacHide();
 			//_frame->Hide();
