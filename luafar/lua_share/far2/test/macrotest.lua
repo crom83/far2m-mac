@@ -1033,6 +1033,10 @@ local function test_Far_GetConfig()
     "XLat.XLat",
   }
 
+  if jit.os == "OSX" then -- far2mac: options that exist on macOS only
+    table.insert(options, "System.DriveShowHiddenVolumes")
+  end
+
   asrt.eq(Far.GetConfig("#"), #options)
   asrt.err(Far.GetConfig, 0)
   asrt.err(Far.GetConfig, #options+1)
