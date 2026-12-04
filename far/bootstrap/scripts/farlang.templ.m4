@@ -13963,6 +13963,17 @@ ChangeDriveMenuFooter
 "Ins,Del,Shift+Del,F4,F9"
 "Ins,Del,Shift+Del,F4,F9"
 
+ChangeDriveShowHiddenVolumes
+"Показывать тома, &скрытые в Finder"
+"Show volumes &hidden by Finder"
+"Zobrazit svazky skryté ve Finderu"
+"Im Finder ausgeblendete Volumes anzeigen"
+"A Finderben rejtett kötetek megjelenítése"
+"Pokaż woluminy ukryte w Finderze"
+"Mostrar volúmenes ocultos en Finder"
+"Показувати томи, при&ховані у Finder"
+"Паказваць тамы, &схаваныя ў Finder"
+
 ChangeDriveExceptions
 "Исключения:    "
 upd:"Exceptions:   "

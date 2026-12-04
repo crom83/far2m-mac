@@ -307,7 +307,8 @@ MountInfo::MountInfo(bool for_location_menu)
 #ifdef __APPLE__
 				// Volumes Finder does not show either: system volumes under
 				// /System/Volumes, Recovery, Xcode simulator images and so on
-				if (for_location_menu && (fs.f_flags & MNT_DONTBROWSE) != 0) {
+				if (for_location_menu && !Opt.ChangeDriveShowHiddenVolumes
+						&& (fs.f_flags & MNT_DONTBROWSE) != 0) {
 					continue;
 				}
 #endif

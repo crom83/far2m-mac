@@ -325,9 +325,16 @@ static FARConfig CFG[]
 	{OST_COMMON, NSecSystem, "DriveMenuMode2",               &Opt.ChangeDriveMode, -1},
 	{OST_COMMON, NSecSystem, "DriveDisconnectMode",          &Opt.ChangeDriveDisconnectMode, 1},
 
+#ifdef __APPLE__
+	// Volumes Finder hides are skipped anyway (DriveShowHiddenVolumes), these are only the rest
+	{OST_COMMON, NSecSystem, "DriveExceptions",              &Opt.ChangeDriveExceptions,
+		L"/System/*;/dev;/dev/*;/private;/private/*"},
+	{OST_COMMON, NSecSystem, "DriveShowHiddenVolumes",       &Opt.ChangeDriveShowHiddenVolumes, false},
+#else
 	{OST_COMMON, NSecSystem, "DriveExceptions",              &Opt.ChangeDriveExceptions,
 		L"/System/*;/proc;/proc/*;/sys;/sys/*;/dev;/dev/*;/run;/run/*;/tmp;/snap;/snap/*;"
 		"/private;/private/*;/var/lib/lxcfs;/var/snap/*;/var/spool/cron"},
+#endif
 	{OST_COMMON, NSecSystem, "DriveColumn2",                 &Opt.ChangeDriveColumn2, L"$U/$T"},
 #ifdef __APPLE__
 	{OST_COMMON, NSecSystem, "DriveColumn3",                 &Opt.ChangeDriveColumn3, L"$S$L"},
