@@ -31,6 +31,7 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
         Mac/hide.mm
         Mac/init.mm
         Mac/displaynotify.mm
+        Mac/dockprogress.mm
     )
 endif()
 
@@ -54,7 +55,7 @@ target_include_directories(far2m_gui PRIVATE ${wxWidgets_INCLUDE_DIRS})
 #${wxWidgets_CXX_FLAGS}
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-    target_link_libraries(far2m_gui utils far2m "-framework IOKit -framework Carbon -framework Cocoa -framework AudioToolbox -framework System -framework OpenGL" ${wxWidgets_LIBRARIES})
+    target_link_libraries(far2m_gui utils far2m "-framework IOKit -framework Carbon -framework Cocoa -framework AudioToolbox -framework UserNotifications -framework System -framework OpenGL" ${wxWidgets_LIBRARIES})
 else()
     target_link_libraries(far2m_gui utils far2m ${wxWidgets_LIBRARIES})
 endif()
