@@ -1192,6 +1192,12 @@ files, or the file under the cursor (on #..#: the panel's folder).
                       "Open with", tags, comments. macOS may ask once to let FAR2MAC control
                       Finder (System Settings > Privacy & Security > Automation).
 
+   #Tags#               Finder tags (colored labels): the seven colors, checked when all the
+                      files have the tag, #-# when some do. Enter adds the tag to all the
+                      files, or removes it if all have it; #Remove all tags# clears them.
+                      Tagged files show a colored mark before the name in the panel, see
+                      ~Panel settings~@PanelSettings@.
+
    #Send via AirDrop#   Opens the AirDrop window to send the files to a nearby iPhone, iPad or
                       Mac.
 
@@ -2276,6 +2282,13 @@ $ #Settings dialog: panel#
                           usual in far. Cmd+C always puts the files on
                           the clipboard along with their names as text,
                           so Finder can paste them.
+
+  #Show Finder tags#        macOS only. A mark before the name of a
+  #before names#            file with ~Finder tags~@FinderMenu@: #●# in the
+                          color of its tag, #◉# for several tags (in
+                          the color of the first one). Read on local
+                          disks only. Needs #Highlight files# and
+                          #Show file name markings#.
 
   #Show column titles#      Enable display of ~file panel~@FilePanel@ column titles.
 
