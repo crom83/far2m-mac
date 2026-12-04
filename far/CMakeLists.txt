@@ -29,7 +29,7 @@ src/FilesSuggestor.cpp
 src/fileowner.cpp
 src/filepanels.cpp
 src/macos/QuickLook.cpp
-src/macos/OpenPath.cpp
+src/macos/FinderIntegration.cpp
 src/filestr.cpp
 src/filetype.cpp
 src/fileview.cpp
@@ -172,6 +172,9 @@ src/mix/sizer.cpp
 
 # Set target names for the executables
 if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+    # Objective-C++ parts of far's core that call macOS frameworks (built as CXX:
+    # clang compiles .mm as Objective-C++ by extension, like WinPort's WX/Mac/*.mm)
+    list(APPEND SOURCES src/macos/Trash.mm)
     set(MACOSX_BUNDLE_LONG_VERSION_STRING ${VERSION})
     set(MACOSX_BUNDLE_SHORT_VERSION_STRING ${VERSION})
     set(MACOSX_BUNDLE_GUI_IDENTIFIER ${APP_IDENTIFIER})
@@ -265,6 +268,10 @@ else()
     PRIVATE ${WINPORT}
     PRIVATE dl
     PRIVATE ${UCHARDET_LIBRARIES})
+endif()
+
+if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+    target_link_libraries(far2m PRIVATE "-framework Foundation")
 endif()
 
 add_custom_command(TARGET far2m POST_BUILD

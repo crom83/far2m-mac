@@ -71,6 +71,7 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "DialogBuilder.hpp"
 #include "setattr.hpp"
 #include "farcolors.hpp"
+#include "macos/FinderIntegration.hpp"
 #include "panel.hpp"
 #include "drivemix.hpp"
 #include "xlat.hpp"
@@ -982,8 +983,15 @@ bool Panel::PanelProcessMouse(MOUSE_EVENT_RECORD *MouseEvent, int &RetCode)
 			return true;
 		}
 
+#ifdef __APPLE__
+		// The drag survives the panel's frame rows, so it can leave the window to
+		// Finder and come back from any side; a release outside both panels ends it
+		// in FilePanels::ProcessMouse.
+		if (!CtrlObject->Cp()->GetAnotherPanel(SrcDragPanel)->IsVisible()) {
+#else
 		if (MouseEvent->dwMousePosition.Y <= Y1 || MouseEvent->dwMousePosition.Y >= Y2
 				|| !CtrlObject->Cp()->GetAnotherPanel(SrcDragPanel)->IsVisible()) {
+#endif
 			EndDrag();
 			return true;
 		}
@@ -1020,6 +1028,9 @@ bool Panel::PanelProcessMouse(MOUSE_EVENT_RECORD *MouseEvent, int &RetCode)
 			DragX = MouseEvent->dwMousePosition.X;
 			DragY = MouseEvent->dwMousePosition.Y;
 			DragMove = ShiftPressed != 0;
+#ifdef __APPLE__
+			FinderIntegration::PublishDragSource(this, DragX, DragY);
+#endif
 		}
 	}
 
@@ -1030,6 +1041,13 @@ int Panel::IsDragging() const
 {
 	return DragSaveScr != nullptr;
 }
+
+#ifdef __APPLE__
+bool Panel::IsDragHintShown()
+{
+	return DragSaveScr != nullptr;
+}
+#endif
 
 void Panel::EndDrag()
 {

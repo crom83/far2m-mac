@@ -60,6 +60,9 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "DlgGuid.hpp"
 
 #include <errno.h>
+#ifdef __APPLE__
+#include "macos/Trash.hpp"
+#endif
 
 enum DeletionResult
 {
@@ -755,6 +758,20 @@ static int RemoveToRecycleBin(const wchar_t *Name)
 	if (sudo_client_is_required_for(ExtractFilePath(name_arg).c_str(), true)
 			|| (apiPathIsDir(FullName) && sudo_client_is_required_for(name_arg.c_str(), true)))
 		flags|= EF_SUDO;
+
+#ifdef __APPLE__
+	// As Finder does it: "Put Back" works, and no helper process per file.
+	// Items that need root still go through trash.sh under sudo.
+	if (!(flags & EF_SUDO)) {
+		unlink(err_file.GetMB().c_str());
+		std::string error;
+		if (MacMoveToTrash(name_arg.c_str(), error)) {
+			return TRUE;
+		}
+		SetErrorString(error);
+		return FALSE;
+	}
+#endif
 
 	QuoteCmdArgIfNeed(name_arg);
 	QuoteCmdArgIfNeed(err_file_arg);
