@@ -312,7 +312,7 @@ wxEvtHandler *WinPort_EventHandler()
 
 bool WinPortApp::OnInit()
 {
-	g_winport_frame = new WinPortFrame(APP_BASENAME);
+	g_winport_frame = new WinPortFrame(APP_TITLE);
 //	WinPortFrame *frame = new WinPortFrame( "WinPortApp", wxPoint(50, 50), wxSize(800, 600) );
 	g_winport_frame->Show( true );
 	return true;
@@ -332,7 +332,7 @@ static void MacOpenPathCallback(void *context)
 	}
 }
 
-// Folders/files from Finder: drop on the Dock icon, "Open With", `open -a far2m.app <path>`
+// Folders/files from Finder: drop on the Dock icon, "Open With", `open -a far2mac.app <path>`
 void WinPortApp::MacOpenFiles(const wxArrayString &fileNames)
 {
 	for (const auto &name : fileNames) {

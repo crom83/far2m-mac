@@ -5,8 +5,8 @@ cmake_minimum_required (VERSION 3.10)
 
 project (far2m)
 
-set(APP_NAME "far2m")
-set(APP_IDENTIFIER "com.far2m")
+set(APP_NAME "far2mac") # far2mac.app and its executable
+set(APP_IDENTIFIER "io.github.crom83.far2mac")
 set(CPACK_PACKAGE_NAME "far2m")
 
 string(ASCII 27 Esc)
@@ -204,7 +204,7 @@ add_dependencies (far2m lua)
 if (NOT ${USEWX})
     message(STATUS "Building without GUI/wxWidgets backend due to USEWX=${USEWX}")
     if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-        message(WARNING "far2m-mac is meant to run as a windowed app: without USEWX far2m.app works only via the TTY backend")
+        message(WARNING "far2m-mac is meant to run as a windowed app: without USEWX far2mac.app works only via the TTY backend")
     endif()
 else()
     message(STATUS "Building with GUI/wxWidgets backend")
@@ -463,12 +463,12 @@ install(FILES "${PROJECT_BINARY_DIR}/far/far2m_sudoapp" DESTINATION "lib/far2m" 
 install(FILES "${PROJECT_BINARY_DIR}/far/far2medit" DESTINATION "bin" COMPONENT base)
 
 ##############################
-# macOS: sign far2m.app after every build with a stable identity, so macOS
+# macOS: sign far2mac.app after every build with a stable identity, so macOS
 # privacy permissions (Downloads, Desktop, Finder automation) survive rebuilds.
 # Set locally: -DMACOS_CODESIGN_IDENTITY="<name or SHA-1 from security find-identity -v -p codesigning>"
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-    set(MACOS_CODESIGN_IDENTITY "" CACHE STRING "Identity to sign far2m.app with after build (empty: keep ad-hoc signature)")
+    set(MACOS_CODESIGN_IDENTITY "" CACHE STRING "Identity to sign far2mac.app with after build (empty: keep ad-hoc signature)")
     if (MACOS_CODESIGN_IDENTITY)
         function(far2m_collect_targets out dir)
             get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
@@ -491,6 +491,6 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
                 add_dependencies(macos_codesign ${t})
             endif()
         endforeach()
-        message(STATUS "far2m.app will be signed with '${MACOS_CODESIGN_IDENTITY}'")
+        message(STATUS "far2mac.app will be signed with '${MACOS_CODESIGN_IDENTITY}'")
     endif()
 endif()

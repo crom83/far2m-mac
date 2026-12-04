@@ -1,31 +1,42 @@
 > [!IMPORTANT]
-> **far2m-mac is a macOS-focused fork of [far2m](https://github.com/shmuz/far2m).**
+> **far2mac is FAR Manager for macOS**: a native windowed Mac app, `far2mac.app`, built on
+> [far2m](https://github.com/shmuz/far2m). The project targets Macs only; Linux and BSD are not a
+> goal here, please use the upstream projects below for them.
 >
 > Credits and lineage:
-> - [**far2m**](https://github.com/shmuz/far2m) by shmuz — the base of this branch: far2l with the
+> - [**far2m**](https://github.com/shmuz/far2m) by shmuz — the base of this project: far2l with the
 >   FAR3 macro system (LuaMacro) and extended FAR3-style plugin API;
 > - [**far2l**](https://github.com/elfmz/far2l) by elfmz and contributors — the Linux/macOS port of FAR Manager v2 that far2m is forked from;
 > - [**FAR Manager**](https://www.farmanager.com/) — the original file manager by Eugene Roshal and FAR Group.
 >
-> Added here on top of far2m:
+> Made for the Mac:
+> - **A real Mac app** (wxWidgets GUI backend, `brew install wxwidgets`): its own window, gets every
+>   key combination directly from macOS, remembers its window size and position as soon as they
+>   change. Keys missing on Mac keyboards come with Fn: Fn+↑/↓ = PgUp/PgDn, Fn+←/→ = Home/End,
+>   Fn+Delete = Delete; Cmd works as Ctrl (Cmd+Fn+↓ = Ctrl+PgDn).
+> - **Finder integration**: open folders and files in far2mac from Finder, the Dock icon and
+>   "Open With"; drag files from Finder onto a panel (copy or move) and from a panel out to Finder.
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
 >   follows the panel cursor, like in Finder.
+> - **Delete to Trash** the way Finder does it: fast, and Finder's Put Back works.
 > - Lua plugins from [**luafar2m**](https://github.com/shmuz/luafar2m) by shmuz (lfsearch, lfhistory,
->   lf4ed, lftmp, luapanel, polygon, highlight, filegen) are built and bundled together with far2m.
->   luafar2m lives unmodified in `luafar2m/` as a git subtree; the far2m-side build glue is in
+>   lf4ed, lftmp, luapanel, polygon, highlight, filegen) are built and bundled together with far2mac.
+>   luafar2m lives unmodified in `luafar2m/` as a git subtree; the build glue is in
 >   `plugins/luafar2m/CMakeLists.txt`. Disable with `-DLUAFAR2M=no`, single plugins with e.g.
 >   `-DPOLYGON=no`. Polygon needs `brew install sqlite`. To update from upstream:
 >   `git subtree pull --prefix=luafar2m https://github.com/shmuz/luafar2m.git main --squash`.
 >
-> macOS notes:
-> - far2m-mac is a **windowed macOS app**, `far2m.app` (wxWidgets GUI backend, needs
->   `brew install wxwidgets`): it gets every key combination directly from macOS. Running inside a
->   terminal emulator is not a goal: the TTY backend stays only for automated tests
->   (`far2m --tty lm:test`) and for use over SSH, and is not tuned for Terminal.app.
+> Notes:
+> - Settings, history and macros live in `~/.config/far2mac`, apart from an original far2m on the
+>   same Mac (bundle id `io.github.crom83.far2mac`).
+> - Running inside a terminal emulator is not a goal: the TTY backend stays only for automated
+>   tests (`far2mac --tty lm:test`) and for use over SSH.
+> - Local builds can be signed with your own certificate, so macOS keeps its privacy permissions
+>   (Downloads, Desktop, Finder automation) across rebuilds:
+>   `cmake -DMACOS_CODESIGN_IDENTITY="<SHA-1 from security find-identity -v -p codesigning>" ...`
 > - **ArcLite** needs the 7-Zip library `7z.so`/`7z.dylib`, which is not bundled:
 >   `brew install p7zip` provides `/opt/homebrew/lib/p7zip/7z.so`, where ArcLite finds it.
 >
-> Developed and tested on macOS only. For Linux/BSD please use the upstream projects above.
 > The original far2m README follows below.
 
 ---

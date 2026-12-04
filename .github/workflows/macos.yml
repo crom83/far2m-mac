@@ -53,21 +53,21 @@ jobs:
         run: cmake --build _build --config $BUILD_TYPE -j$(sysctl -n hw.logicalcpu)
 
       - name: Run LuaMacro test suite (lm:test)
-        working-directory: ${{github.workspace}}/_build/install/far2m.app/Contents/MacOS
+        working-directory: ${{github.workspace}}/_build/install/far2mac.app/Contents/MacOS
         timeout-minutes: ${{ matrix.test_minutes }}
         shell: bash
         run: |
           rm -f ./profile/.config/crash.log "$RUNNER_TEMP/far2m_std.log" "$RUNNER_TEMP/far2m_rc"
           FAR2M_STD="$RUNNER_TEMP/far2m_std.log" TERM=xterm-256color LANG=C.UTF-8 \
             script -q "$RUNNER_TEMP/far2m_tty.log" \
-            bash -c 'stty cols 120 rows 40; ./far2m -u ./profile --tty lm:test; echo $? > "$RUNNER_TEMP/far2m_rc"'
+            bash -c 'stty cols 120 rows 40; ./far2mac -u ./profile --tty lm:test; echo $? > "$RUNNER_TEMP/far2m_rc"'
           exit "$(cat "$RUNNER_TEMP/far2m_rc" 2>/dev/null || echo 1)"
 
       - name: Dump far2m logs on failure
         if: failure()
         shell: bash
         run: |
-          crash_log="${{github.workspace}}/_build/install/far2m.app/Contents/MacOS/profile/.config/crash.log"
+          crash_log="${{github.workspace}}/_build/install/far2mac.app/Contents/MacOS/profile/.config/crash.log"
           if [ -s "$crash_log" ]; then
             echo "=== CRASH.LOG ==="
             cat "$crash_log"

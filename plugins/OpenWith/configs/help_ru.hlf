@@ -259,7 +259,7 @@ $^#Советы по использованию и полезности#
  #DisableOutput=1#
  #Sequence=callplugin(0x93CDEF19)#
 
-    В #far2m# в каталоге #~~/.config/far2m/Macros/scripts/# следующие строки:
+    В #far2m# в каталоге #~~/.config/far2mac/Macros/scripts/# следующие строки:
  #Macro {#
  # description="OpenWith plugin for selected file(s)";#
  # area="Shell"; key="Apps";#

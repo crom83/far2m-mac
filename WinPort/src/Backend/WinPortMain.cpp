@@ -300,12 +300,12 @@ static int TTYTryReviveSome(int std_in, int std_out, bool far2l_tty, std::unique
 		NormalizeTerminalState nts(std_in, std_out, far2l_tty, tty_raw_mode);
 		FScope f_out(fdopen(dup(std_out), "w"));
 
-		fprintf(f_out, "\n\x1b[1;31mSome far2m-s lost in space-time nearby:\x1b[39;22m\n");
+		fprintf(f_out, "\n\x1b[1;31mSome far2mac-s lost in space-time nearby:\x1b[39;22m\n");
 		for (size_t i = 0; i < instances.size(); ++i) {
 			fprintf(f_out, " \x1b[1;31m%lu\x1b[39;22m: %s\n", (unsigned long)(i + 1), instances[i].info.c_str());
 		}
 
-		fprintf(f_out, "\x1b[1;31mInput instance index to revive or empty string to spawn new far2m\x1b[39;22m\n");
+		fprintf(f_out, "\x1b[1;31mInput instance index to revive or empty string to spawn new far2mac\x1b[39;22m\n");
 
 		char buf[32] = {};
 		{
@@ -351,7 +351,7 @@ static void ShimSigWinch(int sig)
 
 extern "C" void WinPortHelp()
 {
-	printf("FAR2M backend-specific options:\n"
+	printf("FAR2MAC backend-specific options:\n"
 			"\t--tty - force using TTY backend only (disable GUI/TTY autodetection)\n"
 			"\t--notty - don't fallback to TTY backend if GUI backend failed\n"
 			"\t--nodetect or --nodetect=[x|xi][f][w][a][k] - don't detect if TTY backend supports X11/Xi input and clipboard interaction extensions and/or disable detect f=FAR2l terminal extensions, w=win32, a=apple iTerm2, k=kovidgoyal's kitty input modes\n"
@@ -367,7 +367,7 @@ extern "C" void WinPortHelp()
 			"\t--clipboard=SCRIPT - use external clipboard handler script that implements get/set text clipboard data via its stdin/stdout\n"
 			"\n"
 			"All options (except -h and -u) also can be set via the FAR2M_ARGS environment variable\n"
-			" (for example: export FAR2M_ARGS=\"--tty\" to start far2m in tty mode by default)\n");
+			" (for example: export FAR2M_ARGS=\"--tty\" to start far2mac in tty mode by default)\n");
 }
 
 struct ArgOptions
