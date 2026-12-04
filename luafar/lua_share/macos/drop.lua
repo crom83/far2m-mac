@@ -11,19 +11,13 @@ local band = bit64.band
 local M = {}
 
 -- Messages by far's interface language (FARLANG), English as fallback
-local function plural_ru(n, one, few, many)
-  local n10, n100 = n % 10, n % 100
-  if n10 == 1 and n100 ~= 11 then return one end
-  if n10 >= 2 and n10 <= 4 and (n100 < 12 or n100 > 14) then return few end
-  return many
-end
 
 local Lang = {
   English = {
     Title       = "Drop from Finder",
     NotPanels   = "Drop files on a file panel",
     NotFS       = "Files can be dropped only on a file system panel",
-    Items       = function(n) return n .. " items" end,
+    Items       = "Items: %d",
     To          = "to",
     Buttons     = "&Copy;&Move;Cancel",
     Exist       = "Already exist in %s:",
@@ -36,7 +30,7 @@ local Lang = {
     Title       = "Перенос из Finder",
     NotPanels   = "Перетаскивайте файлы на файловую панель",
     NotFS       = "Файлы можно перетаскивать только на панель файловой системы",
-    Items       = function(n) return n .. " " .. plural_ru(n, "объект", "объекта", "объектов") end,
+    Items       = "Объектов: %d",
     To          = "в",
     Buttons     = "&Копировать;&Переместить;Отмена",
     Exist       = "Уже есть в %s:",
@@ -135,7 +129,7 @@ function M.Drop(files, column, row)
   end
   if #sources == 0 then return end
 
-  local what = #sources == 1 and ('"' .. basename(sources[1]) .. '"') or L.Items(#sources)
+  local what = #sources == 1 and ('"' .. basename(sources[1]) .. '"') or L.Items:format(#sources)
   local choice = far.Message(what .. "\n" .. L.To .. "\n" .. dest, L.Title, L.Buttons)
   if choice ~= 1 and choice ~= 2 then return end
   local op = choice == 2 and "move" or "copy"
