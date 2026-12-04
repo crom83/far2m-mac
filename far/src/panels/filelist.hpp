@@ -230,7 +230,7 @@ private:
 	void PushPlugin(const wchar_t *HostFile);
 	bool PopPlugin(bool EnableRestoreViewMode);
 	void CopyFiles();
-	void CopyNames(bool FullPathName, bool RealName);
+	void CopyNames(bool FullPathName, bool RealName, bool WithFiles = false);
 	void SelectSortMode();
 	bool ApplyCommand();
 	void DescribeFiles();

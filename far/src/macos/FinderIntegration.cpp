@@ -145,7 +145,7 @@ void FinderIntegration::PublishDragSource(Panel *panel, int x, int y)
 typedef bool (*PasteboardSetFiles_t)(const char *files, const char *text);
 typedef char *(*PasteboardGetFiles_t)();
 
-bool FinderIntegration::CopyFilesToPasteboard(Panel *panel)
+bool FinderIntegration::CopyFilesToPasteboard(Panel *panel, const wchar_t *text)
 {
 	static auto set_files = (PasteboardSetFiles_t)dlsym(RTLD_DEFAULT, "Far2mMacPasteboardSetFiles");
 	if (!set_files) {
@@ -155,16 +155,12 @@ bool FinderIntegration::CopyFilesToPasteboard(Panel *panel)
 	if (files.empty()) {
 		return false;
 	}
-	std::string list, text;
+	std::string list;
 	for (const auto &f : files) {
 		list+= f;
 		list+= '\0';
-		if (!text.empty()) {
-			text+= '\n';
-		}
-		text+= f.substr(f.rfind('/') + 1);
 	}
-	return set_files(list.c_str(), text.c_str());
+	return set_files(list.c_str(), text ? Wide2MB(text).c_str() : "");
 }
 
 bool FinderIntegration::PasteFilesFromPasteboard(bool move)

@@ -209,7 +209,7 @@ void PanelSettings()
 	AutoUpdateText->Indent(4);
 	Builder.AddCheckbox(Msg::ConfigAutoUpdateRemoteDrive, &Opt.AutoUpdateRemoteDrive);
 #ifdef __APPLE__
-	Builder.AddCheckbox(Msg::ConfigMacFinderClipboard, &Opt.MacFinderClipboard);
+	Builder.AddCheckbox(Msg::ConfigMacPasteFiles, &Opt.MacPasteFiles);
 #endif
 
 	Builder.AddSeparator();

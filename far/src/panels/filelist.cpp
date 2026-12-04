@@ -1184,18 +1184,12 @@ int FileList::ProcessKey(FarKey Key)
 			}
 			// if (FileCount>0 && SetCurPath()) // ?????
 			SetCurPath();
-#ifdef __APPLE__
-			// Cmd+C: the files themselves, as in Finder (names still go as text)
-			if (Key == KEY_CTRLC && Opt.MacFinderClipboard
-					&& FinderIntegration::CopyFilesToPasteboard(this)) {
-				return TRUE;
-			}
-#endif
 			{
 				bool FullPath = Key == KEY_CTRLALTINS || Key == KEY_ALTSHIFTINS || Key == KEY_CTRLALTNUMPAD0
 						|| Key == KEY_ALTSHIFTNUMPAD0 || Key == KEY_ALTSHIFTC;
 				bool RealName = (Key & (KEY_CTRL | KEY_ALT)) == (KEY_CTRL | KEY_ALT);
-				CopyNames(FullPath, RealName);
+				// macOS Cmd+C: the same names as text, plus the files themselves for Finder
+				CopyNames(FullPath, RealName, Key == KEY_CTRLC);
 			}
 			return TRUE;
 
@@ -1204,7 +1198,7 @@ int FileList::ProcessKey(FarKey Key)
 		// moved here; with text on the pasteboard the key pastes it as before
 		case KEY_CTRLV:
 		case KEY_CTRLALTV:
-			if (Opt.MacFinderClipboard && CmdLength == 0 && PanelMode == NORMAL_PANEL
+			if (Opt.MacPasteFiles && CmdLength == 0 && PanelMode == NORMAL_PANEL
 					&& FinderIntegration::PasteFilesFromPasteboard(Key == KEY_CTRLALTV)) {
 				return TRUE;
 			}
@@ -3810,7 +3804,7 @@ void FileList::CopyFiles()
 	}
 }
 
-void FileList::CopyNames(bool FullPathName, bool RealName)
+void FileList::CopyNames(bool FullPathName, bool RealName, bool WithFiles)
 {
 	OpenPluginInfo Info{};
 	wchar_t *CopyData = nullptr;
@@ -3891,6 +3885,12 @@ void FileList::CopyNames(bool FullPathName, bool RealName)
 		DataSize+= Length;
 	}
 
+#ifdef __APPLE__
+	if (WithFiles && CopyData && FinderIntegration::CopyFilesToPasteboard(this, CopyData)) {
+		free(CopyData);
+		return;
+	}
+#endif
 	CopyToClipboard(CopyData);
 	free(CopyData);
 }
