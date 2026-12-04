@@ -893,6 +893,7 @@ local function test_Far_GetConfig()
     "Panel/Left.Type",
     "Panel/Left.ViewMode",
     "Panel/Left.Visible",
+    "Panel.MacPasteFiles", -- far2mac, macOS only
     "Panel.MaxFilenameIndentation",
     "Panel.MinFilenameIndentation",
     "Panel.RememberLogicalDrives",
