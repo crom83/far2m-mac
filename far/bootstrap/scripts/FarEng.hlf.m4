@@ -1192,6 +1192,9 @@ files, or the file under the cursor (on #..#: the panel's folder).
                       "Open with", tags, comments. macOS may ask once to let FAR2MAC control
                       Finder (System Settings > Privacy & Security > Automation).
 
+   #Send via AirDrop#   Opens the AirDrop window to send the files to a nearby iPhone, iPad or
+                      Mac.
+
 @CmdMenu
 $ #Menus: commands menu#
    #Find file#            Search for files in the folders tree,

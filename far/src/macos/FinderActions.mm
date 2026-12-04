@@ -35,6 +35,39 @@ void MacRevealInFinder(const std::vector<std::string> &files, const std::string 
 	}
 }
 
+// The AirDrop sharing service: its own window, no anchor view needed (the
+// Share picker would need one). Deprecated in favour of the picker, still works.
+void MacAirDrop(const std::vector<std::string> &files, const std::string &folder)
+{
+	@autoreleasepool {
+		NSMutableArray<NSURL *> *urls = [NSMutableArray array];
+		for (const auto &item : files.empty() ? std::vector<std::string>{folder} : files) {
+			NSString *path = ToNS(item);
+			if (path) {
+				[urls addObject:[NSURL fileURLWithPath:path]];
+			}
+		}
+		NSArray<NSURL *> *items = [urls copy];
+		dispatch_async(dispatch_get_main_queue(), ^{
+			@autoreleasepool {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+				NSSharingService *airdrop = [NSSharingService sharingServiceNamed:NSSharingServiceNameSendViaAirDrop];
+#pragma clang diagnostic pop
+				if (airdrop && [airdrop canPerformWithItems:items]) {
+					[NSApp activateIgnoringOtherApps:YES];
+					[airdrop performWithItems:items];
+				} else {
+					NSLog(@"far2mac AirDrop: not available for %@", items);
+				}
+			}
+		});
+#if !__has_feature(objc_arc)
+		[items release];
+#endif
+	}
+}
+
 static NSString *AppleScriptString(NSString *s)
 {
 	s = [s stringByReplacingOccurrencesOfString:@"\\" withString:@"\\\\"];
