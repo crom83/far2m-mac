@@ -23,8 +23,8 @@
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
 >   follows the panel cursor, like in Finder.
 > - **Finder tools** in the Files menu (F9): Show in Finder, Get Info and Send via AirDrop for the
->   selected files; **Finder tags**: set them there, see them as a colored mark before the name,
->   live as they change in Finder.
+>   selected files, Open in Terminal for the panel's folder; **Finder tags**: set them there, see
+>   them as a colored mark before the name, live as they change in Finder.
 > - **Delete to Trash** the way Finder does it: fast, and Finder's Put Back works.
 > - **Progress on the Dock icon** while copying, moving or deleting, and macOS notifications when a
 >   long operation or command ends in the background (Options > Notifications settings).
