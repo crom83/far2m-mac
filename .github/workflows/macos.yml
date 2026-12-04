@@ -40,7 +40,7 @@ jobs:
 
       - name: Run LuaMacro test suite (lm:test)
         working-directory: ${{github.workspace}}/_build/install/far2m.app/Contents/MacOS
-        timeout-minutes: 1
+        timeout-minutes: 3   # upstream: 1 min, but the suite alone takes ~58s there
         shell: bash
         run: |
           rm -f ./profile/.config/crash.log "$RUNNER_TEMP/far2m_std.log" "$RUNNER_TEMP/far2m_rc"
