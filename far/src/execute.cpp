@@ -568,7 +568,7 @@ FARString ExecuteCommandAndGrabItsOutput(FARString cmd)
 	}
 	else
 	{
-		exec_cmd+= "far2m -h";
+		exec_cmd+= "far2mac -h";
 	}
 
 	exec_cmd+= " >";
