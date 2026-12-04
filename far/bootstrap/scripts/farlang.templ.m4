@@ -18208,6 +18208,17 @@ l:
 "Призначення гарячої клавіші"
 "Прызначэнне хуткай клавішы"
 
+MountsVolumeBusy
+"Том используется приложением. Shift+Del отключит его принудительно."
+"The volume is in use by an application. Shift+Del ejects it anyway."
+"Svazek používá aplikace. Shift+Del jej vysune i tak."
+"Das Volume wird von einem Programm verwendet. Shift+Entf wirft es trotzdem aus."
+"A kötetet egy alkalmazás használja. A Shift+Del mindenképp kiadja."
+"Wolumin jest używany przez aplikację. Shift+Del wysunie go mimo to."
+"Una aplicación está usando el volumen. Shift+Supr lo expulsa de todos modos."
+"Том використовується програмою. Shift+Del від'єднає його примусово."
+"Том выкарыстоўваецца праграмай. Shift+Del адлучыць яго прымусова."
+
 LocationHotKeyTitle
 l:
 "Назначение горячей клавиши"

@@ -17,6 +17,9 @@
 #include "ConfigRW.hpp"
 #include "HotkeyLetterDialog.hpp"
 #include "MountInfo.h"
+#ifdef __APPLE__
+#include "macos/Volumes.hpp"
+#endif
 
 namespace Mounts
 {
@@ -289,6 +292,18 @@ namespace Mounts
 
 	bool Unmount(const FARString &path, bool force)
 	{
+#ifdef __APPLE__
+		// As Finder's Eject, with macOS's own message if the volume is busy
+		std::string error;
+		bool busy = false;
+		if (!MacEjectVolume(path.GetMB().c_str(), force, error, busy)) {
+			const FARString err_text(error);
+			Message(MSG_WARNING, 1, Msg::Error, path.CPtr(),
+				busy ? Msg::MountsVolumeBusy.CPtr() : err_text.CPtr(), Msg::Ok);
+			return false;
+		}
+		return true;
+#endif
 		std::string cmd = GetMyScriptQuoted("unmount.sh");
 		cmd+= " \"";
 		cmd+= EscapeCmdStr(Wide2MB(path));
