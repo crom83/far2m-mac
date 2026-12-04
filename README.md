@@ -11,6 +11,12 @@
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
 >   follows the panel cursor, like in Finder.
 > - TTY backend decodes Shift+F5..F12 as sent by macOS Terminal.app.
+> - Lua plugins from [**luafar2m**](https://github.com/shmuz/luafar2m) by shmuz (lfsearch, lfhistory,
+>   lf4ed, lftmp, luapanel, polygon, highlight, filegen) are built and bundled together with far2m.
+>   luafar2m lives unmodified in `luafar2m/` as a git subtree; the far2m-side build glue is in
+>   `plugins/luafar2m/CMakeLists.txt`. Disable with `-DLUAFAR2M=no`, single plugins with e.g.
+>   `-DPOLYGON=no`. Polygon needs `brew install sqlite`. To update from upstream:
+>   `git subtree pull --prefix=luafar2m https://github.com/shmuz/luafar2m.git main --squash`.
 >
 > macOS notes:
 > - The GUI backend (`-DUSEWX=yes`, needs `brew install wxwidgets`) gets every key combination
