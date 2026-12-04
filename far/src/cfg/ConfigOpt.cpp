@@ -343,6 +343,7 @@ static FARConfig CFG[]
 #endif
 
 	{OST_COMMON, NSecSystem, "AutoUpdateRemoteDrive",        &Opt.AutoUpdateRemoteDrive, true},
+	{OST_COMMON, NSecPanel,  "MacPasteFiles",                &Opt.MacPasteFiles, false},
 	{OST_COMMON, NSecSystem, "FileSearchMode",               &Opt.FindOpt.FileSearchMode, FINDAREA_FROM_CURRENT},
 	{OST_NONE,   NSecSystem, "CollectFiles",                 &Opt.FindOpt.CollectFiles, true},
 	{OST_COMMON, NSecSystem, "SearchInFirstSize",            &Opt.FindOpt.strSearchInFirstSize, L""},

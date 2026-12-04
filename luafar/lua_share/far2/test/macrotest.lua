@@ -1034,6 +1034,7 @@ local function test_Far_GetConfig()
   }
 
   if jit.os == "OSX" then -- far2mac: options that exist on macOS only
+    table.insert(options, "Panel.MacPasteFiles")
     table.insert(options, "System.DriveShowHiddenVolumes")
   end
 
