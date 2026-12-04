@@ -318,6 +318,14 @@ if (NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
   AddPlugin( netcfg wide 1 )
 endif()
 
+# Lua plugins from the luafar2m subtree (lfsearch, lfhistory, polygon...)
+if (NOT DEFINED LUAFAR2M OR LUAFAR2M)
+  message(STATUS "LUAFAR2M lua plugins enabled")
+  add_subdirectory (plugins/luafar2m)
+else()
+  message(STATUS "${ColorRed}LUAFAR2M lua plugins disabled due to LUAFAR2M=${LUAFAR2M}${ColorNormal}")
+endif()
+
 if (NOT DEFINED MULTIARC OR MULTIARC)
     message(STATUS "MULTIARC plugin enabled")
 
