@@ -1186,7 +1186,8 @@ int FileList::ProcessKey(FarKey Key)
 			SetCurPath();
 #ifdef __APPLE__
 			// Cmd+C: the files themselves, as in Finder (names still go as text)
-			if (Key == KEY_CTRLC && FinderIntegration::CopyFilesToPasteboard(this)) {
+			if (Key == KEY_CTRLC && Opt.MacFinderClipboard
+					&& FinderIntegration::CopyFilesToPasteboard(this)) {
 				return TRUE;
 			}
 #endif
@@ -1203,7 +1204,7 @@ int FileList::ProcessKey(FarKey Key)
 		// moved here; with text on the pasteboard the key pastes it as before
 		case KEY_CTRLV:
 		case KEY_CTRLALTV:
-			if (CmdLength == 0 && PanelMode == NORMAL_PANEL
+			if (Opt.MacFinderClipboard && CmdLength == 0 && PanelMode == NORMAL_PANEL
 					&& FinderIntegration::PasteFilesFromPasteboard(Key == KEY_CTRLALTV)) {
 				return TRUE;
 			}

@@ -332,6 +332,7 @@ static FARConfig CFG[]
 	{OST_COMMON, NSecSystem, "DriveColumn3",                 &Opt.ChangeDriveColumn3, L"$S$D"},
 
 	{OST_COMMON, NSecSystem, "AutoUpdateRemoteDrive",        &Opt.AutoUpdateRemoteDrive, true},
+	{OST_COMMON, NSecPanel,  "MacFinderClipboard",           &Opt.MacFinderClipboard, false},
 	{OST_COMMON, NSecSystem, "FileSearchMode",               &Opt.FindOpt.FileSearchMode, FINDAREA_FROM_CURRENT},
 	{OST_NONE,   NSecSystem, "CollectFiles",                 &Opt.FindOpt.CollectFiles, true},
 	{OST_COMMON, NSecSystem, "SearchInFirstSize",            &Opt.FindOpt.strSearchInFirstSize, L""},

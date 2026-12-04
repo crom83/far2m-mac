@@ -478,6 +478,7 @@ struct Options
 
 	DWORD  AutoUpdateLimit; // выше этого количество автоматически не обновлять панели.
 	int AutoUpdateRemoteDrive;
+	int MacFinderClipboard; // macOS: Cmd+C/Cmd+V on panels copy/paste files, as in Finder
 
 	FARString strLanguage;
 	bool SmallIcon;
