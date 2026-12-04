@@ -125,6 +125,7 @@ static void DetectHostAbilities()
 
 #ifdef __APPLE__
 void MacInit();
+#include "Mac/dockprogress.h"
 #endif
 
 extern "C" __attribute__ ((visibility("default"))) bool WinPortMainBackend(WinPortMainBackendArg *a)
@@ -1159,6 +1160,9 @@ void WinPortPanel::OnTitleChangedSync( wxCommandEvent& event )
 	wxGetApp().SetAppDisplayName(title.c_str());
 	_frame->SetTitle(title.c_str());
 	_last_title_ticks = WINPORT(GetTickCount)();
+#ifdef __APPLE__
+	MacDockProgressFromTitle(title.c_str());
+#endif
 }
 
 static void TitleChangeCallback(PVOID ctx)
