@@ -10,6 +10,12 @@
 #elif !defined(__CYGWIN__)
 # include <sys/inotify.h>
 #endif
+#ifdef __APPLE__
+# include <CoreServices/CoreServices.h>
+# include <dispatch/dispatch.h>
+# include <memory>
+# include <sys/mount.h>
+#endif
 #include <pthread.h>
 #include <limits.h>
 #include <dirent.h>
@@ -34,6 +40,76 @@ class FSNotify : public IFSNotify
 
 #else
 
+#ifdef __APPLE__
+// kqueue on a folder reports names only: a file's extended attributes changing (Finder
+// tags, see far/src/macos/FinderTags.hpp) leave the folder as is. FSEvents with file
+// events reports them: any xattr or FinderInfo change of a file right in the folder
+// sets the flag.
+class FSEventsXattrWatch
+{
+	FSEventStreamRef _stream{};
+	dispatch_queue_t _queue{};
+	std::string _dir; // canonical, with trailing '/'
+	std::atomic<bool> &_flag;
+
+	static void sCallback(ConstFSEventStreamRef, void *info, size_t count, void *paths,
+		const FSEventStreamEventFlags flags[], const FSEventStreamEventId[])
+	{
+		FSEventsXattrWatch *self = (FSEventsXattrWatch *)info;
+		const char *const *event_paths = (const char *const *)paths;
+		for (size_t i = 0; i < count; ++i) {
+			if (!(flags[i] & (kFSEventStreamEventFlagItemXattrMod | kFSEventStreamEventFlagItemFinderInfoMod)))
+				continue;
+			const char *path = event_paths[i];
+			if (strncmp(path, self->_dir.c_str(), self->_dir.size()) == 0
+					&& path[self->_dir.size()] && !strchr(path + self->_dir.size(), '/')) {
+				self->_flag = true;
+				return;
+			}
+		}
+	}
+
+public:
+	FSEventsXattrWatch(const std::string &pathname, std::atomic<bool> &flag) : _flag(flag)
+	{
+		char real[PATH_MAX];
+		_dir = realpath(pathname.c_str(), real) ? real : pathname;
+		CFStringRef path = CFStringCreateWithCString(kCFAllocatorDefault, _dir.c_str(), kCFStringEncodingUTF8);
+		if (!path)
+			return;
+		if (_dir.empty() || _dir.back() != '/')
+			_dir+= '/';
+		CFArrayRef paths = CFArrayCreate(kCFAllocatorDefault, (const void **)&path, 1, &kCFTypeArrayCallBacks);
+		CFRelease(path);
+		FSEventStreamContext context{0, this, nullptr, nullptr, nullptr};
+		_stream = FSEventStreamCreate(kCFAllocatorDefault, sCallback, &context, paths,
+			kFSEventStreamEventIdSinceNow, 0.2, kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer);
+		CFRelease(paths);
+		if (!_stream)
+			return;
+		_queue = dispatch_queue_create("far2mac.fsnotify.xattr", DISPATCH_QUEUE_SERIAL);
+		FSEventStreamSetDispatchQueue(_stream, _queue);
+		if (!FSEventStreamStart(_stream)) {
+			FSEventStreamInvalidate(_stream);
+			FSEventStreamRelease(_stream);
+			_stream = nullptr;
+		}
+	}
+
+	~FSEventsXattrWatch()
+	{
+		if (_stream) {
+			FSEventStreamStop(_stream);
+			FSEventStreamInvalidate(_stream);
+			FSEventStreamRelease(_stream);
+			dispatch_sync(_queue, ^{}); // no callback runs after this
+		}
+		if (_queue)
+			dispatch_release(_queue);
+	}
+};
+#endif
+
 class FSNotify : public IFSNotify
 {
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__DragonFly__)
@@ -46,6 +122,9 @@ class FSNotify : public IFSNotify
 	std::atomic<bool> _watching{false};
 	std::atomic<bool> _change_notified{false};
 	int _pipe[2];
+#ifdef __APPLE__
+	std::unique_ptr<FSEventsXattrWatch> _xattr_watch;
+#endif
 
 
 	void AddWatch(const char *path)
@@ -182,6 +261,15 @@ public:
 		if (watch_subtree) {
 			AddWatchRecursive(pathname, 0);
 		}
+#ifdef __APPLE__
+		// Local volumes only, as Finder tags are read (FSEvents does not see changes
+		// made by other machines on a share anyway)
+		struct statfs sfs{};
+		if (what == FSNW_NAMES_AND_STATS && !watch_subtree
+				&& statfs(pathname.c_str(), &sfs) == 0 && (sfs.f_flags & MNT_LOCAL) != 0) {
+			_xattr_watch.reset(new FSEventsXattrWatch(pathname, _change_notified));
+		}
+#endif
 
 		if (!_watches.empty() && pipe_cloexec(_pipe) == 0) {
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__DragonFly__)
@@ -207,6 +295,9 @@ public:
 
 	virtual ~FSNotify()
 	{
+#ifdef __APPLE__
+		_xattr_watch.reset();
+#endif
 		if (_watching) {
 			_watching = false;
 

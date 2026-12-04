@@ -271,7 +271,7 @@ else()
 endif()
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-    target_link_libraries(far2m PRIVATE "-framework Foundation" "-framework AppKit" "-framework DiskArbitration")
+    target_link_libraries(far2m PRIVATE "-framework Foundation" "-framework AppKit" "-framework DiskArbitration" "-framework CoreServices")
 endif()
 
 add_custom_command(TARGET far2m POST_BUILD
