@@ -195,6 +195,8 @@ endif()
 
 include_directories(utils/include)
 
+enable_testing()
+
 add_subdirectory (lua)
 add_subdirectory (WinPort)
 add_subdirectory (utils)
