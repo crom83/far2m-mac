@@ -1377,8 +1377,43 @@ plugins. Several search paths may be given separated by ':' or ';'. Environment 
 search path. Personal plugins will not be loaded, if the switches -p or -co are given in the
 ~command line~@CmdLine@.
 
+  #Scan symbolic links#
+  When searching for plugins at startup, also follow symbolic links to folders.
+
+  #Plugin selection#
+  What FAR2MAC does when several plugins can handle the same thing: with an option on, it shows
+the ~plugin selection menu~@ChoosePluginMenu@; with it off, it takes the first suitable plugin
+without asking.
+
+  #File processing (OpenFilePlugin)#
+  A file that several plugins can open, for example an archive that both ArcLite and MultiArc
+understand. The option has three states:
+   [x] ^<wrap>always show the menu;
+   [ ] ^<wrap>never show it, take the first plugin;
+   [?] ^<wrap>no menu for Enter on a file and for searching in archives, the menu for the other
+ways to open a file with a plugin: Ctrl+PgDn, Shift+F1 (add to archive), Shift+F2 (extract),
+Shift+F3 (archive commands).
+
+  #Show standard association item#
+  Adds an item to the menu that opens the file the usual way, by its
+~file associations~@FileAssoc@, instead of with a plugin. Works only with "File processing" on.
+
+  #Even if only one plugin found#
+  Shows the menu even if only one plugin can open the file, so the standard association
+item stays available. Works only with both options above on.
+
+  #Search results (SetFindList)#
+  Sending ~Find file~@FindFile@ results to a temporary panel when several plugins can show them.
+
+  #Prefix processing#
+  A command with a prefix in the command line (such as #lua:#) when several plugins have
+registered the same prefix.
+
 @ChoosePluginMenu
 $ #Plugin selection menu#
+  Several plugins can handle this file, search result list or command prefix: choose the one to
+use. The menu, and its "standard association" item, are set up in
+~Plugins manager settings~@PluginsManagerSettings@.
 
 
 @MakeFolder
