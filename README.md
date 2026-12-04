@@ -22,6 +22,8 @@
 >   panel (copy / move), once turned on in Options > Panel settings.
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
 >   follows the panel cursor, like in Finder.
+> - **Finder tools** in the Files menu (F9): Show in Finder, Get Info and Send via AirDrop for the
+>   selected files.
 > - **Delete to Trash** the way Finder does it: fast, and Finder's Put Back works.
 > - **Progress on the Dock icon** while copying, moving or deleting, and macOS notifications when a
 >   long operation or command ends in the background (Options > Notifications settings).
