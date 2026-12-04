@@ -1926,13 +1926,17 @@ bool WinPortPanel::MacTryDragOut(wxMouseEvent &event)
 	const wxDragResult result = source.DoDragDrop(wxDrag_AllowMove);
 	fprintf(stderr, "MacTryDragOut: %u file(s), result=%d\n", (unsigned)count, (int)result);
 
-	// The drag session ate the button release: tell far, at the press cell,
-	// so its own drag ends there without copying anything.
+	// The drag session ate the button release. Bring far's own drag back to
+	// the press cell first (far removes its "Copy <file>" hint and redraws the
+	// panel on that move), then release there, so it ends without copying.
+	INPUT_RECORD ir[2]{};
+	ir[0].EventType = ir[1].EventType = MOUSE_EVENT;
+	ir[0].Event.MouseEvent.dwEventFlags = MOUSE_MOVED;
+	ir[0].Event.MouseEvent.dwButtonState = _mouse_state;
 	_mouse_state&= ~FROM_LEFT_1ST_BUTTON_PRESSED;
-	INPUT_RECORD ir{MOUSE_EVENT};
-	ir.Event.MouseEvent.dwButtonState = _mouse_state;
-	ir.Event.MouseEvent.dwMousePosition = _mac_press_cell;
-	wxConsoleInputShim::Enqueue(&ir, 1);
+	ir[1].Event.MouseEvent.dwButtonState = _mouse_state;
+	ir[0].Event.MouseEvent.dwMousePosition = ir[1].Event.MouseEvent.dwMousePosition = _mac_press_cell;
+	wxConsoleInputShim::Enqueue(ir, 2);
 	return true;
 }
 #endif
