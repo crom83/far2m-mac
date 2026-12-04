@@ -29,6 +29,7 @@ src/FilesSuggestor.cpp
 src/fileowner.cpp
 src/filepanels.cpp
 src/macos/QuickLook.cpp
+src/macos/OpenPath.cpp
 src/filestr.cpp
 src/filetype.cpp
 src/fileview.cpp

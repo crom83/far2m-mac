@@ -66,6 +66,9 @@ class WinPortApp: public wxApp
 
 public:
 	virtual bool OnInit();
+#ifdef __APPLE__
+	virtual void MacOpenFiles(const wxArrayString &fileNames) override;
+#endif
 };
 
 class WinPortFrame;
