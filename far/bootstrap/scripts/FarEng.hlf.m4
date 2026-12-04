@@ -1379,7 +1379,7 @@ search path. Personal plugins will not be loaded, if the switches -p or -co are 
   When searching for plugins at startup, also follow symbolic links to folders.
 
   #Plugin selection#
-  What FAR2M does when several plugins can handle the same thing: with an option on, it shows
+  What FAR2MAC does when several plugins can handle the same thing: with an option on, it shows
 the ~plugin selection menu~@ChoosePluginMenu@; with it off, it takes the first suitable plugin
 without asking.
 
