@@ -93,21 +93,63 @@ unsigned MacFinderTagColors(const char *path)
 	return colors;
 }
 
+static std::wstring ToWide(NSString *s)
+{
+	NSData *utf32 = [s dataUsingEncoding:NSUTF32LittleEndianStringEncoding];
+	return std::wstring((const wchar_t *)utf32.bytes, utf32.length / sizeof(wchar_t));
+}
+
+// A tag is its name: Finder's catalog maps names to colors, and a name it does not
+// know is another tag, even with the same color (writing "Purple" next to Finder's
+// "Лиловый" makes two purple tags). The catalog has no API, but the system fills in
+// the colors when tags are set by name: so set the candidate names (Finder's favorite
+// tags, then AppKit's color names) on a scratch file and read back their colors.
 std::vector<std::wstring> MacFinderTagColorNames()
 {
 	static const wchar_t *const fallback[MAC_TAG_COLORS] = {
 		L"", L"Gray", L"Green", L"Purple", L"Blue", L"Yellow", L"Red", L"Orange"};
-	std::vector<std::wstring> names(fallback, fallback + MAC_TAG_COLORS);
+	std::vector<std::wstring> names(MAC_TAG_COLORS);
 	@autoreleasepool {
+		NSMutableArray<NSString *> *candidates = [NSMutableArray array];
+		NSArray *favorites = [[NSUserDefaults standardUserDefaults]
+			persistentDomainForName:@"com.apple.finder"][@"FavoriteTagNames"];
+		for (id name in favorites) {
+			if ([name isKindOfClass:[NSString class]] && [name length] && ![candidates containsObject:name]) {
+				[candidates addObject:name];
+			}
+		}
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-		NSArray<NSString *> *labels = [[NSWorkspace sharedWorkspace] fileLabels];
+		for (NSString *name in [[NSWorkspace sharedWorkspace] fileLabels]) {
 #pragma clang diagnostic pop
-		for (NSUInteger i = 1; i < MAC_TAG_COLORS && i < labels.count; ++i) {
-			NSData *utf32 = [labels[i] dataUsingEncoding:NSUTF32LittleEndianStringEncoding];
-			if (utf32.length) {
-				names[i].assign((const wchar_t *)utf32.bytes, utf32.length / sizeof(wchar_t));
+			if (name.length && ![candidates containsObject:name]) {
+				[candidates addObject:name];
 			}
+		}
+
+		NSString *probe = [NSTemporaryDirectory() stringByAppendingPathComponent:
+			[NSString stringWithFormat:@"far2mac-tags-%d", getpid()]];
+		if (candidates.count && [[NSData data] writeToFile:probe atomically:NO]) {
+			[[NSURL fileURLWithPath:probe] setResourceValue:candidates forKey:NSURLTagNamesKey error:nil];
+			CFArrayRef tags = CopyTags(probe.fileSystemRepresentation);
+			if (tags) {
+				for (CFIndex i = 0, n = CFArrayGetCount(tags); i < n; ++i) {
+					CFStringRef tag = (CFStringRef)CFArrayGetValueAtIndex(tags, i);
+					const int color = TagColor(tag);
+					if (color > 0 && names[color].empty()) {
+						NSString *s = (__bridge NSString *)tag;
+						NSRange nl = [s rangeOfString:@"\n" options:NSBackwardsSearch];
+						names[color] = ToWide(nl.location != NSNotFound ? [s substringToIndex:nl.location] : s);
+					}
+				}
+				CFRelease(tags);
+			}
+			[[NSFileManager defaultManager] removeItemAtPath:probe error:nil];
+		}
+	}
+	for (int i = 1; i < MAC_TAG_COLORS; ++i) {
+		if (names[i].empty()) {
+			names[i] = fallback[i];
 		}
 	}
 	return names;
@@ -126,13 +168,13 @@ static void WriteTags(const char *path, NSArray *tags)
 	}
 }
 
-void MacFinderTagSet(const std::vector<std::string> &files, int color, bool add)
+void MacFinderTagSet(const std::vector<std::string> &files, int color, bool add,
+	const std::vector<std::wstring> &names)
 {
-	if (color < 1 || color >= MAC_TAG_COLORS) {
+	if (color < 1 || color >= MAC_TAG_COLORS || names.size() < MAC_TAG_COLORS) {
 		return;
 	}
 	@autoreleasepool {
-		const auto names = MacFinderTagColorNames();
 		NSString *name = [[NSString alloc] initWithBytes:names[color].data()
 			length:names[color].size() * sizeof(wchar_t) encoding:NSUTF32LittleEndianStringEncoding];
 		NSString *new_tag = [NSString stringWithFormat:@"%@\n%d", name, color];

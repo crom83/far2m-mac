@@ -256,7 +256,7 @@ static bool ShowTagsMenu(const std::vector<std::string> &files)
 	}
 	if (choice < (int)ARRAYSIZE(order)) {
 		const int color = order[choice];
-		MacFinderTagSet(files, color, have[color] != (int)files.size());
+		MacFinderTagSet(files, color, have[color] != (int)files.size(), names);
 	} else {
 		MacFinderTagsClear(files);
 	}

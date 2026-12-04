@@ -29,11 +29,14 @@ MacFinderTagsInfo MacFinderTagsRead(const char *path);
 // Bit (1 << color) for each color among the file's tags
 unsigned MacFinderTagColors(const char *path);
 
-// Finder's names of the colors in the user's language ("Red", "Красный"), index 1..7
+// The names Finder's tag catalog gives the colors ("Red", "Красный"), index 1..7;
+// a few file operations, so call it once per menu, not per file
 std::vector<std::wstring> MacFinderTagColorNames();
 
-// Adds (add=true) or removes the tag of that color on each file
-void MacFinderTagSet(const std::vector<std::string> &files, int color, bool add);
+// Adds (add=true) or removes the tag of that color on each file; names from
+// MacFinderTagColorNames
+void MacFinderTagSet(const std::vector<std::string> &files, int color, bool add,
+	const std::vector<std::wstring> &names);
 
 // Removes all tags
 void MacFinderTagsClear(const std::vector<std::string> &files);
