@@ -210,6 +210,7 @@ void PanelSettings()
 	Builder.AddCheckbox(Msg::ConfigAutoUpdateRemoteDrive, &Opt.AutoUpdateRemoteDrive);
 #ifdef __APPLE__
 	Builder.AddCheckbox(Msg::ConfigMacPasteFiles, &Opt.MacPasteFiles);
+	Builder.AddCheckbox(Msg::ConfigMacShowFinderTags, &Opt.MacShowFinderTags);
 #endif
 
 	Builder.AddSeparator();

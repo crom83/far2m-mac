@@ -57,6 +57,9 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <mutex>
 #include <unordered_set>
 #include "color.hpp"
+#ifdef __APPLE__
+#include "macos/FinderTags.hpp"
+#endif
 
 struct HighlightStrings
 {
@@ -473,6 +476,32 @@ void HighlightFiles::UpdateCurrentTime()
 
 ////
 
+#ifdef __APPLE__
+// Finder tags (see macos/FinderTags.hpp): one more mark character after far's own,
+// "●" for one tag, "◉" for several, in the color of the first tag that has one
+// (gray for tags without a color); it replaces the mark color, which is one per file
+static void AddFinderTagMark(HighlightDataColor &hl, uint8_t color, uint8_t count)
+{
+	if (hl.MarkLen >= HIGHLIGHT_MAX_MARK_LENGTH) {
+		return;
+	}
+	hl.Mark[hl.MarkLen++] = (count > 1) ? L'\x25C9' : L'\x25CF';
+	hl.Mark[hl.MarkLen] = 0;
+
+	// Classic 16-color fallback for each tag color, then the true color
+	static const uint64_t classic[MAC_TAG_COLORS] = {
+		F_LIGHTGRAY, F_LIGHTGRAY, F_LIGHTGREEN, F_LIGHTMAGENTA, F_LIGHTBLUE, F_YELLOW, F_LIGHTRED, F_BROWN};
+	const uint64_t fore_mask = 0x000000FFFFFF000F | FOREGROUND_TRUECOLOR;
+	const uint32_t rgb = MacFinderTagRGB(color ? color : 1);
+	for (int i = 0; i < 4; ++i) {
+		uint64_t c = (hl.Color[HIGHLIGHTCOLORTYPE_MARKSTR][i] & ~fore_mask) | (classic[color < MAC_TAG_COLORS ? color : 0] & 0xF);
+		SET_RGB_FORE(c, rgb);
+		hl.Color[HIGHLIGHTCOLORTYPE_MARKSTR][i] = c;
+		hl.Mask[HIGHLIGHTCOLORTYPE_MARKSTR][i]|= fore_mask;
+	}
+}
+#endif
+
 class HighlightFilesChunk : protected Threaded
 {
 	uint64_t _CurrentTime;
@@ -524,6 +553,12 @@ public:
 						break;
 				}
 			}
+
+#ifdef __APPLE__
+			if (fli.MacTagCount && Opt.MacShowFinderTags) {
+				AddFinderTagMark(Colors, fli.MacTagColor, fli.MacTagCount);
+			}
+#endif
 
 			if (Colors.MarkLen) {
 				size_t ncells = StrCellsCount( Colors.Mark, Colors.MarkLen );

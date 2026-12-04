@@ -56,6 +56,10 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "strmix.hpp"
 #include "mix.hpp"
 #include "panelctype.hpp"
+#ifdef __APPLE__
+#include "macos/FinderTags.hpp"
+#include <sys/mount.h>
+#endif
 
 // Флаги для ReadDiz()
 enum ReadDizFlags
@@ -242,6 +246,21 @@ void FileList::ReadFileNames(int KeepSelection, int IgnoreVisible, int DrawMessa
 
 	DWORD StartTime = WINPORT(GetTickCount)();
 
+#ifdef __APPLE__
+	// Finder tags: one getxattr per file, on local volumes only (a slow share must not
+	// slow down reading the folder)
+	std::string TagsDir;
+	if (Opt.MacShowFinderTags) {
+		struct statfs sfs{};
+		TagsDir = strCurDir.GetMB();
+		if (statfs(TagsDir.c_str(), &sfs) != 0 || !(sfs.f_flags & MNT_LOCAL)) {
+			TagsDir.clear();
+		} else if (TagsDir.empty() || TagsDir.back() != '/') {
+			TagsDir+= '/';
+		}
+	}
+#endif
+
 	while (Find.Get(fdata)) {
 		FindErrorCode = WINPORT(GetLastError)();
 
@@ -270,6 +289,13 @@ void FileList::ReadFileNames(int KeepSelection, int IgnoreVisible, int DrawMessa
 			NewPtr->strName = std::move(fdata.strFileName);
 			NewPtr->Position = FileCount++;
 			NewPtr->NumberOfLinks = fdata.nHardLinks;
+#ifdef __APPLE__
+			if (!TagsDir.empty()) {
+				const auto tags = MacFinderTagsRead((TagsDir + NewPtr->strName.GetMB()).c_str());
+				NewPtr->MacTagColor = tags.first_color;
+				NewPtr->MacTagCount = tags.count;
+			}
+#endif
 
 			if (!(fdata.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
 				if ((fdata.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0 || Opt.ScanJunction) {

@@ -99,6 +99,10 @@ struct FileListItem
 	bool PrevSelected{};
 	bool DeleteDiz{};
 	uint8_t ShowFolderSize{};
+#ifdef __APPLE__
+	uint8_t MacTagColor{}; // Finder tags, see macos/FinderTags.hpp: color of the first one
+	uint8_t MacTagCount{}; // and how many
+#endif
 
 	/// temporary values used to optimize sorting, they fit into
 	/// 8-bytes alignment gap so there is no memory waisted
