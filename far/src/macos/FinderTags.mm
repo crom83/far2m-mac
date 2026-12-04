@@ -155,8 +155,48 @@ std::vector<std::wstring> MacFinderTagColorNames()
 	return names;
 }
 
+// The pre-tags label: a color in bits 1-3 of the Finder flags (big-endian, bytes 8-9 of
+// com.apple.FinderInfo). Finder keeps it equal to the color of the last tag; left behind,
+// Finder shows it as one more tag (a second blue dot after adding green to blue).
+static void SyncFinderInfoLabel(const char *path, NSArray *tags)
+{
+	int color = 0;
+	for (id tag in tags) {
+		const int c = TagColor((__bridge CFStringRef)tag);
+		if (c > 0) {
+			color = c;
+		}
+	}
+	unsigned char info[32] = {};
+	const ssize_t len = getxattr(path, XATTR_FINDERINFO_NAME, info, sizeof(info), 0, 0);
+	if (len != (ssize_t)sizeof(info) && len >= 0) {
+		return; // unexpected size: leave it alone
+	}
+	const unsigned char flags = (info[9] & ~0x0E) | (color << 1);
+	if (len < 0 && color == 0) {
+		return;
+	}
+	if (len >= 0 && flags == info[9]) {
+		return;
+	}
+	info[9] = flags;
+	bool empty = true;
+	for (unsigned char b : info) {
+		if (b) {
+			empty = false;
+			break;
+		}
+	}
+	if (empty) {
+		removexattr(path, XATTR_FINDERINFO_NAME, 0);
+	} else {
+		setxattr(path, XATTR_FINDERINFO_NAME, info, sizeof(info), 0, 0);
+	}
+}
+
 static void WriteTags(const char *path, NSArray *tags)
 {
+	SyncFinderInfoLabel(path, tags);
 	if (tags.count == 0) {
 		removexattr(path, TAGS_XATTR, 0);
 		return;
@@ -210,8 +250,10 @@ void MacFinderTagSet(const std::vector<std::string> &files, int color, bool add,
 
 void MacFinderTagsClear(const std::vector<std::string> &files)
 {
-	for (const auto &file : files) {
-		removexattr(file.c_str(), TAGS_XATTR, 0);
+	@autoreleasepool {
+		for (const auto &file : files) {
+			WriteTags(file.c_str(), @[]);
+		}
 	}
 }
 
