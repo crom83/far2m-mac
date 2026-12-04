@@ -1381,7 +1381,7 @@ search path. Personal plugins will not be loaded, if the switches -p or -co are 
   When searching for plugins at startup, also follow symbolic links to folders.
 
   #Plugin selection#
-  What FAR2M does when several plugins can handle the same thing: with an option on, it shows
+  What FAR2MAC does when several plugins can handle the same thing: with an option on, it shows
 the ~plugin selection menu~@ChoosePluginMenu@; with it off, it takes the first suitable plugin
 without asking.
 
@@ -2248,7 +2248,7 @@ $ #Settings dialog: panel#
 
   #Cmd+V pastes files from#  macOS only. Cmd+V on a file panel copies
   #the clipboard, as in#    files from the clipboard (copied in Finder,
-  #Finder#                  or with Cmd+C in far2m) into the panel
+  #Finder#                  or with Cmd+C in far2mac) into the panel
                           folder, Cmd+Option+V moves them. With the
                           option off, or a non-empty command line,
                           Cmd+V pastes text into the command line, as
