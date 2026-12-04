@@ -111,7 +111,7 @@ $ # FAR: що це таке #
     #FAR2MAC# також забезпечує значну кількість сервісних функцій.
 
   - Сайт far2mac
-    ~https://github.com/crom83/far2m-mac~@https://github.com/crom83/far2m-mac@
+    ~https://github.com/crom83/far2mac~@https://github.com/crom83/far2mac@
   - far2m, на якому заснований far2mac
     ~http://github.com/shmuz/far2m~@http://github.com/shmuz/far2m@
   - Офіційний сайт вихідного проекту FAR Manager

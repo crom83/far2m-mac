@@ -109,7 +109,7 @@ transforms your commands into the corresponding external archiver calls.
     #FAR2MAC# offers a number of service functions as well.
 
   - far2mac site
-    ~https://github.com/crom83/far2m-mac~@https://github.com/crom83/far2m-mac@
+    ~https://github.com/crom83/far2mac~@https://github.com/crom83/far2mac@
   - far2m, the project far2mac is based on
     ~http://github.com/shmuz/far2m~@http://github.com/shmuz/far2m@
   - Original FAR Manager official site
