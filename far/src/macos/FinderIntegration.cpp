@@ -22,6 +22,10 @@ on it.
 #include "headers.hpp"
 
 #include "FinderIntegration.hpp"
+#include "FinderActions.hpp"
+#include "vmenu.hpp"
+#include "lang.hpp"
+#include "interf.hpp"
 #include "ctrlobj.hpp"
 #include "macro.hpp"
 #include "panel.hpp"
@@ -201,3 +205,35 @@ extern "C" __attribute__ ((visibility("default"))) char *Far2mMacGetDragFiles(in
 }
 
 #endif
+
+// Files menu > Finder tools: a menu of Finder actions for the selected files
+// (or the file under cursor; on ".." the panel's folder)
+void FinderIntegration::ShowFinderMenu(Panel *panel)
+{
+	if (!panel || panel->GetMode() != NORMAL_PANEL) {
+		return;
+	}
+	enum { FINDER_REVEAL, FINDER_GET_INFO };
+	MenuDataEx items[] = {
+		{Msg::FinderMenuReveal,  LIF_SELECTED, 0},
+		{Msg::FinderMenuGetInfo, 0,            0},
+	};
+	VMenu menu(Msg::FinderMenuTitle, items, ARRAYSIZE(items), ScrY - 4);
+	menu.SetFlags(VMENU_WRAPMODE);
+	menu.SetHelp(L"FinderMenu");
+	menu.SetPosition(-1, -1, 0, 0);
+	menu.Process();
+	const int choice = menu.Modal::GetExitCode();
+	if (choice < 0) {
+		return;
+	}
+
+	FARString dir;
+	panel->GetCurDir(dir);
+	const auto files = PanelFiles(panel);
+	if (choice == FINDER_REVEAL) {
+		MacRevealInFinder(files, dir.GetMB());
+	} else if (choice == FINDER_GET_INFO) {
+		MacFinderGetInfo(files, dir.GetMB());
+	}
+}

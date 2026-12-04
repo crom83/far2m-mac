@@ -12979,6 +12979,50 @@ MenuDescribe
 "&Опис файлів           Ctrl+Z"
 "&Апісанне файлаў       Ctrl+Z"
 
+MenuFinder
+"&Функции Finder"
+"Finder t&ools"
+"Finder t&ools"
+"Finder t&ools"
+"Finder t&ools"
+"Finder t&ools"
+"Finder t&ools"
+"&Функції Finder"
+"&Функцыі Finder"
+
+FinderMenuTitle
+"Finder"
+"Finder"
+"Finder"
+"Finder"
+"Finder"
+"Finder"
+"Finder"
+"Finder"
+"Finder"
+
+FinderMenuReveal
+"&Показать в Finder"
+"&Show in Finder"
+"&Zobrazit ve Finderu"
+"Im Finder &zeigen"
+"&Megjelenítés a Finderben"
+"&Pokaż w Finderze"
+"&Mostrar en Finder"
+"&Показати у Finder"
+"&Паказаць у Finder"
+
+FinderMenuGetInfo
+"&Свойства"
+"&Get Info"
+"&Informace"
+"&Informationen"
+"&Információ"
+"&Informacje"
+"&Obtener información"
+"&Властивості"
+"&Уласцівасці"
+
 MenuSelectGroup
 "Пометить &группу       Gray +"
 "Select &group       Gray +"

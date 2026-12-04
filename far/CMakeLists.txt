@@ -174,7 +174,7 @@ src/mix/sizer.cpp
 if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     # Objective-C++ parts of far's core that call macOS frameworks (built as CXX:
     # clang compiles .mm as Objective-C++ by extension, like WinPort's WX/Mac/*.mm)
-    list(APPEND SOURCES src/macos/Trash.mm src/macos/Volumes.mm)
+    list(APPEND SOURCES src/macos/Trash.mm src/macos/Volumes.mm src/macos/FinderActions.mm)
     set(MACOSX_BUNDLE_LONG_VERSION_STRING ${VERSION})
     set(MACOSX_BUNDLE_SHORT_VERSION_STRING ${VERSION})
     set(MACOSX_BUNDLE_GUI_IDENTIFIER ${APP_IDENTIFIER})

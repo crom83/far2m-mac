@@ -26,6 +26,7 @@ namespace FinderIntegration
 	// copies or moves them into the active panel's folder (macos/drop.lua) and
 	// returns true; false lets the key do what it did before (paste text).
 	bool PasteFilesFromPasteboard(bool move);
+	void ShowFinderMenu(Panel *panel);
 }
 
 #endif

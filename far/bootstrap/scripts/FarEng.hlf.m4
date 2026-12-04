@@ -1166,6 +1166,8 @@ $ #Menus: files menu#
 
    #Describe files#     Add ~descriptions~@FileDiz@ to the selected files.
 
+   #Finder tools#       macOS: ~Finder actions~@FinderMenu@ for the selected files.
+
    #Select group#       ~Select~@SelectFiles@ a group of files with a wildcard.
 
    #Deselect group#     ~Deselect~@SelectFiles@ a group of files with a wildcard.
@@ -1178,6 +1180,17 @@ $ #Menus: files menu#
    Some commands from this menu are also described in the
 ~File management and service commands~@FuncCmd@ topic.
 
+
+@FinderMenu
+$ #Menus: Finder tools#
+    macOS only. Opened with #Finder tools# from the ~Files menu~@FilesMenu@; acts on the selected
+files, or the file under the cursor (on #..#: the panel's folder).
+
+   #Show in Finder#     Opens a Finder window with the files selected.
+
+   #Get Info#           Opens Finder's Get Info window for each file: size, dates, permissions,
+                      "Open with", tags, comments. macOS may ask once to let FAR2MAC control
+                      Finder (System Settings > Privacy & Security > Automation).
 
 @CmdMenu
 $ #Menus: commands menu#
