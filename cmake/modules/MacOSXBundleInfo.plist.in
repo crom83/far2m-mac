@@ -56,6 +56,29 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
+	<!-- "Open in far2mac" in Finder's context menu (Services), for files too:
+	     "Open With" leaves out apps that claim any file. Handled in
+	     WinPort/src/Backend/WX/Mac/services.mm. NSRequiredContext: on by default. -->
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Open in ${MACOSX_BUNDLE_BUNDLE_NAME}</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>openInFar2mac</string>
+			<key>NSPortName</key>
+			<string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>far2mac asks Finder to copy or move files you drag from Finder onto a far2mac panel.</string>
 	<key>CSResourcesFileMapped</key>

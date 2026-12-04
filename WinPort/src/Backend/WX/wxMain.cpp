@@ -6,6 +6,9 @@
 #include <vector>
 #include <memory>
 #include <optional>
+#ifdef __APPLE__
+#include "Mac/services.h"
+#endif
 
 #define AREAS_REDUCTION
 
@@ -310,11 +313,26 @@ wxEvtHandler *WinPort_EventHandler()
 	return g_winport_frame->GetEventHandler();
 }
 
+#ifdef __APPLE__
+// "Open in far2mac" from Finder's Services menu: the same as "Open With"
+static void MacOpenPathsFromService(const char *const *paths, int count)
+{
+	wxArrayString names;
+	for (int i = 0; i < count; ++i) {
+		names.Add(wxString::FromUTF8(paths[i]));
+	}
+	wxGetApp().MacOpenFiles(names);
+}
+#endif
+
 bool WinPortApp::OnInit()
 {
 	g_winport_frame = new WinPortFrame(APP_TITLE);
 //	WinPortFrame *frame = new WinPortFrame( "WinPortApp", wxPoint(50, 50), wxSize(800, 600) );
 	g_winport_frame->Show( true );
+#ifdef __APPLE__
+	MacRegisterServices(MacOpenPathsFromService);
+#endif
 	return true;
 }
 
