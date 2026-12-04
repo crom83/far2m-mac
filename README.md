@@ -10,7 +10,6 @@
 > Added here on top of far2m:
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
 >   follows the panel cursor, like in Finder.
-> - TTY backend decodes Shift+F5..F12 as sent by macOS Terminal.app.
 > - Lua plugins from [**luafar2m**](https://github.com/shmuz/luafar2m) by shmuz (lfsearch, lfhistory,
 >   lf4ed, lftmp, luapanel, polygon, highlight, filegen) are built and bundled together with far2m.
 >   luafar2m lives unmodified in `luafar2m/` as a git subtree; the far2m-side build glue is in
@@ -19,14 +18,10 @@
 >   `git subtree pull --prefix=luafar2m https://github.com/shmuz/luafar2m.git main --squash`.
 >
 > macOS notes:
-> - The GUI backend (`-DUSEWX=yes`, needs `brew install wxwidgets`) gets every key combination
->   directly from macOS and is the recommended way to run far2m on a Mac.
-> - In **Terminal.app** many combinations never reach far2m: Shift+F1..F4 and Ctrl+Fn send nothing,
->   Option+Fn are sent as other F-keys. `far2m-terminal-setup.sh` (installed next to the far2m binary)
->   creates and imports a Terminal profile "far2m" with xterm-style codes for all Shift/Option/Ctrl
->   combinations of F-keys, arrows, Home/End/PgUp/PgDn (Fn+arrows) and Option as Meta;
->   `--default` also makes it the default profile. Modifier keys pressed alone (keybar switching)
->   still cannot be seen in Terminal.app.
+> - far2m-mac is a **windowed macOS app**, `far2m.app` (wxWidgets GUI backend, needs
+>   `brew install wxwidgets`): it gets every key combination directly from macOS. Running inside a
+>   terminal emulator is not a goal: the TTY backend stays only for automated tests
+>   (`far2m --tty lm:test`) and for use over SSH, and is not tuned for Terminal.app.
 > - **ArcLite** needs the 7-Zip library `7z.so`/`7z.dylib`, which is not bundled:
 >   `brew install p7zip` provides `/opt/homebrew/lib/p7zip/7z.so`, where ArcLite finds it.
 >
