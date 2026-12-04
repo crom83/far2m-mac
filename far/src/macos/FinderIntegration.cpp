@@ -24,7 +24,11 @@ on it.
 #include "FinderIntegration.hpp"
 #include "FinderActions.hpp"
 #include "FinderTags.hpp"
+#include "SpotlightQuery.hpp"
 #include "filepanels.hpp"
+#include "dialog.hpp"
+#include "DialogBuilder.hpp"
+#include "plugins.hpp"
 #include "vmenu.hpp"
 #include "lang.hpp"
 #include "interf.hpp"
@@ -32,6 +36,8 @@ on it.
 #include "macro.hpp"
 #include "panel.hpp"
 #include "pathmix.hpp"
+#include "message.hpp"
+#include "strmix.hpp"
 
 #include <WideMB.h>
 #include <sys/stat.h>
@@ -263,6 +269,83 @@ static bool ShowTagsMenu(const std::vector<std::string> &files)
 	return true;
 }
 
+// Finder tools > Find with Spotlight: mdfind's results in a temporary panel
+// (TmpPanel's "tmp: <command")
+static void SpotlightSearch(const FARString &folder)
+{
+	static FARString s_text;
+	static int s_mode = MAC_SPOTLIGHT_BY_NAME, s_tag = 0, s_here = TRUE;
+	static const int order[] = {6, 7, 5, 2, 4, 3, 1}; // tag colors in Finder's order
+	const auto names = MacFinderTagColorNames();
+
+	DialogBuilder Builder(Msg::SpotlightTitle, L"FinderMenu");
+	Builder.AddText(Msg::SpotlightText);
+	Builder.AddEditField(&s_text, 46, L"SpotlightSearch");
+	FarLangMsg modes[] = {Msg::SpotlightByName, Msg::SpotlightByContent, Msg::SpotlightByTag};
+	Builder.AddRadioButtons(&s_mode, 3, modes);
+	DialogBuilderListItem tags[ARRAYSIZE(order)];
+	for (size_t i = 0; i < ARRAYSIZE(order); ++i) {
+		tags[i] = {Msg::SpotlightByTag, (int)i}; // texts set below: names come from Finder
+	}
+	auto TagBox = Builder.AddComboBox(&s_tag, 30, tags, ARRAYSIZE(order), DIF_DROPDOWNLIST | DIF_LISTWRAPMODE);
+	TagBox->Indent(4);
+	for (size_t i = 0; i < ARRAYSIZE(order); ++i) {
+		TagBox->ListItems->Items[i].Text = names[order[i]].c_str();
+	}
+	// "Only in folder ~/Documents/Insta360": which folder, so a file one level up is not
+	// a surprise
+	auto HereBox = Builder.AddCheckbox(Msg::SpotlightHere, &s_here);
+	FARString here_folder = folder;
+	TruncPathStr(here_folder, 40);
+	HereBox->strData = FARString(Msg::SpotlightHere) + L" " + here_folder;
+	HereBox->X2 = HereBox->X1 + (int)HereBox->strData.GetLength() + 4;
+	Builder.AddOKCancel();
+	if (!Builder.ShowDialog()) {
+		return;
+	}
+
+	const int color = order[(s_tag >= 0 && s_tag < (int)ARRAYSIZE(order)) ? s_tag : 0];
+	const std::wstring mdfind = MacSpotlightCommand((MacSpotlightMode)s_mode, s_text.CPtr(),
+		names[color], s_here ? std::wstring(folder.CPtr()) : std::wstring());
+	if (mdfind.empty()) {
+		return;
+	}
+	// Run here, not as TmpPanel's "tmp: <command": that one shows the console for a
+	// moment. The found paths go to a list file, which TmpPanel opens without running
+	// anything.
+	std::string found;
+	{
+		Message(0, 0, Msg::SpotlightTitle, Msg::SpotlightSearching);
+		FILE *p = popen(Wide2MB(mdfind.c_str()).c_str(), "r");
+		if (p) {
+			char buf[4096];
+			size_t n;
+			while ((n = fread(buf, 1, sizeof(buf), p)) > 0) {
+				found.append(buf, n);
+			}
+			pclose(p);
+		}
+	}
+	if (found.find_first_not_of("\n") == std::string::npos) {
+		Message(0, 1, Msg::SpotlightTitle, Msg::SpotlightNothing, Msg::Ok);
+		return;
+	}
+	const char *tmpdir = getenv("TMPDIR");
+	std::string list = tmpdir && *tmpdir ? tmpdir : "/tmp";
+	if (list.back() != '/') {
+		list+= '/';
+	}
+	list+= "far2mac-spotlight-" + std::to_string(getpid()) + ".list";
+	FILE *f = fopen(list.c_str(), "w");
+	if (!f) {
+		return;
+	}
+	fwrite(found.data(), 1, found.size(), f);
+	fclose(f);
+	const std::wstring cmd = L"tmp:+replace \"" + MB2Wide(list.c_str()) + L"\""; // TmpPanel unquotes "..."
+	CtrlObject->Plugins.ProcessCommandLine(cmd.c_str());
+}
+
 // Files menu > Finder tools: a menu of Finder actions for the selected files
 // (or the file under cursor; on ".." the panel's folder)
 void FinderIntegration::ShowFinderMenu(Panel *panel)
@@ -270,13 +353,14 @@ void FinderIntegration::ShowFinderMenu(Panel *panel)
 	if (!panel || panel->GetMode() != NORMAL_PANEL) {
 		return;
 	}
-	enum { FINDER_REVEAL, FINDER_GET_INFO, FINDER_TAGS, FINDER_AIRDROP, FINDER_TERMINAL };
+	enum { FINDER_REVEAL, FINDER_GET_INFO, FINDER_TAGS, FINDER_AIRDROP, FINDER_TERMINAL, FINDER_SPOTLIGHT };
 	MenuDataEx items[] = {
 		{Msg::FinderMenuReveal,   LIF_SELECTED, 0},
 		{Msg::FinderMenuGetInfo,  0,            0},
 		{Msg::FinderMenuTags,     0,            0},
 		{Msg::FinderMenuAirDrop,  0,            0},
 		{Msg::FinderMenuTerminal, 0,            0},
+		{Msg::FinderMenuSpotlight, 0,           0},
 	};
 	VMenu menu(Msg::FinderMenuTitle, items, ARRAYSIZE(items), ScrY - 4);
 	menu.SetFlags(VMENU_WRAPMODE);
@@ -306,6 +390,8 @@ void FinderIntegration::ShowFinderMenu(Panel *panel)
 				another->Redraw();
 			}
 		}
+	} else if (choice == FINDER_SPOTLIGHT) {
+		SpotlightSearch(dir);
 	} else if (choice == FINDER_TERMINAL) {
 		// The folder under the cursor, else the panel's folder
 		std::string folder = dir.GetMB();

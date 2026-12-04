@@ -13089,6 +13089,105 @@ FinderMenuTerminal
 "Відкрити в &Терміналі"
 "Адкрыць у &Тэрмінале"
 
+FinderMenuSpotlight
+"&Найти через Spotlight"
+"Find with Spot&light"
+"Najít přes Spot&light"
+"Mit Spot&light suchen"
+"Keresés a Spot&lighttal"
+"Szukaj przez Spot&light"
+"Buscar con Spot&light"
+"&Знайти через Spotlight"
+"&Знайсці праз Spotlight"
+
+SpotlightTitle
+"Поиск Spotlight"
+"Spotlight search"
+"Hledání Spotlight"
+"Spotlight-Suche"
+"Spotlight-keresés"
+"Wyszukiwanie Spotlight"
+"Búsqueda de Spotlight"
+"Пошук Spotlight"
+"Пошук Spotlight"
+
+SpotlightText
+"&Искать:"
+"&Search for:"
+"&Hledat:"
+"&Suchen nach:"
+"&Keresés:"
+"&Szukaj:"
+"&Buscar:"
+"&Шукати:"
+"&Шукаць:"
+
+SpotlightByName
+"по имени &файла"
+"by file &name"
+"podle &názvu souboru"
+"nach Datei&name"
+"fájl&név alapján"
+"według &nazwy pliku"
+"por &nombre de archivo"
+"за &іменем файлу"
+"па &імені файла"
+
+SpotlightByContent
+"по имени и &содержимому"
+"by name and &contents"
+"podle názvu a &obsahu"
+"nach Name und &Inhalt"
+"név és &tartalom alapján"
+"według nazwy i &zawartości"
+"por nombre y &contenido"
+"за іменем і &вмістом"
+"па імені і &змесціве"
+
+SpotlightByTag
+"по &метке:"
+"by &tag:"
+"podle š&títku:"
+"nach &Tag:"
+"&címke alapján:"
+"według &tagu:"
+"por e&tiqueta:"
+"за &міткою:"
+"па &метцы:"
+
+SpotlightHere
+"Только в &папке"
+"Only in &folder"
+"Jen ve &složce"
+"Nur im &Ordner"
+"Csak a &mappában:"
+"Tylko w &folderze"
+"Solo en la c&arpeta"
+"Лише в &теці"
+"Толькі ў &тэчцы"
+
+SpotlightSearching
+"Поиск..."
+"Searching..."
+"Hledání..."
+"Suche..."
+"Keresés..."
+"Wyszukiwanie..."
+"Buscando..."
+"Пошук..."
+"Пошук..."
+
+SpotlightNothing
+"Ничего не найдено"
+"Nothing found"
+"Nic nenalezeno"
+"Nichts gefunden"
+"Nincs találat"
+"Nic nie znaleziono"
+"No se encontró nada"
+"Нічого не знайдено"
+"Нічога не знойдзена"
+
 MenuSelectGroup
 "Пометить &группу       Gray +"
 "Select &group       Gray +"

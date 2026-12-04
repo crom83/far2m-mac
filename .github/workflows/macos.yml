@@ -52,6 +52,9 @@ jobs:
       - name: Build
         run: cmake --build _build --config $BUILD_TYPE -j$(sysctl -n hw.logicalcpu)
 
+      - name: Run macOS unit tests (Finder tags, Spotlight command, folder watch, eject)
+        run: ctest --test-dir _build -R macos --output-on-failure
+
       - name: Run LuaMacro test suite (lm:test)
         working-directory: ${{github.workspace}}/_build/install/far2mac.app/Contents/MacOS
         timeout-minutes: ${{ matrix.test_minutes }}

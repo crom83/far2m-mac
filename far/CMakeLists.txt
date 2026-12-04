@@ -174,7 +174,7 @@ src/mix/sizer.cpp
 if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     # Objective-C++ parts of far's core that call macOS frameworks (built as CXX:
     # clang compiles .mm as Objective-C++ by extension, like WinPort's WX/Mac/*.mm)
-    list(APPEND SOURCES src/macos/Trash.mm src/macos/Volumes.mm src/macos/FinderActions.mm src/macos/FinderTags.mm)
+    list(APPEND SOURCES src/macos/Trash.mm src/macos/Volumes.mm src/macos/FinderActions.mm src/macos/FinderTags.mm src/macos/SpotlightQuery.cpp)
     set(MACOSX_BUNDLE_LONG_VERSION_STRING ${VERSION})
     set(MACOSX_BUNDLE_SHORT_VERSION_STRING ${VERSION})
     set(MACOSX_BUNDLE_GUI_IDENTIFIER ${APP_IDENTIFIER})
@@ -272,6 +272,17 @@ endif()
 
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     target_link_libraries(far2m PRIVATE "-framework Foundation" "-framework AppKit" "-framework DiskArbitration" "-framework CoreServices")
+
+    # Tests of the macOS parts that need no far running: `ctest --test-dir _build -R macos`
+    add_executable(far2mac_macos_tests
+        src/macos/tests/MacTests.mm
+        src/macos/FinderTags.mm
+        src/macos/SpotlightQuery.cpp
+        src/macos/Volumes.mm)
+    target_include_directories(far2mac_macos_tests PRIVATE ${CMAKE_SOURCE_DIR}/utils/include)
+    target_link_libraries(far2mac_macos_tests PRIVATE utils
+        "-framework Foundation" "-framework AppKit" "-framework DiskArbitration" "-framework CoreServices")
+    add_test(NAME macos COMMAND far2mac_macos_tests)
 endif()
 
 add_custom_command(TARGET far2m POST_BUILD
