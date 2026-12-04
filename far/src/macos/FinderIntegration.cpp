@@ -23,6 +23,8 @@ on it.
 
 #include "FinderIntegration.hpp"
 #include "FinderActions.hpp"
+#include "FinderTags.hpp"
+#include "filepanels.hpp"
 #include "vmenu.hpp"
 #include "lang.hpp"
 #include "interf.hpp"
@@ -206,6 +208,61 @@ extern "C" __attribute__ ((visibility("default"))) char *Far2mMacGetDragFiles(in
 
 #endif
 
+// Finder tools > Tags: the seven colors in Finder's order, checked when all the files
+// have the tag, "-" when some do; Enter adds it to all, or removes it if all have it
+static bool ShowTagsMenu(const std::vector<std::string> &files)
+{
+	static const int order[] = {6, 7, 5, 2, 4, 3, 1}; // red, orange, yellow, green, blue, purple, gray
+	const auto names = MacFinderTagColorNames();
+	int have[MAC_TAG_COLORS] = {};
+	for (const auto &file : files) {
+		const unsigned colors = MacFinderTagColors(file.c_str());
+		for (int c = 1; c < MAC_TAG_COLORS; ++c) {
+			if (colors & (1u << c)) {
+				++have[c];
+			}
+		}
+	}
+
+	VMenu menu(Msg::FinderTagsTitle, nullptr, 0, ScrY - 4);
+	menu.SetFlags(VMENU_WRAPMODE);
+	menu.SetHelp(L"FinderMenu");
+	menu.SetPosition(-1, -1, 0, 0);
+	for (int color : order) {
+		MenuItemEx item;
+		item.Clear();
+		item.strName = L"\x25CF ";
+		item.strName+= names[color].c_str();
+		if (have[color] && have[color] == (int)files.size()) {
+			item.SetCheck(TRUE);
+		} else if (have[color]) {
+			item.SetCheck(L'-');
+		}
+		menu.AddItem(&item);
+	}
+	MenuItemEx separator;
+	separator.Clear();
+	separator.Flags = LIF_SEPARATOR;
+	menu.AddItem(&separator);
+	MenuItemEx remove_all;
+	remove_all.Clear();
+	remove_all.strName = Msg::FinderTagsRemoveAll;
+	menu.AddItem(&remove_all);
+
+	menu.Process();
+	const int choice = menu.Modal::GetExitCode();
+	if (choice < 0) {
+		return false;
+	}
+	if (choice < (int)ARRAYSIZE(order)) {
+		const int color = order[choice];
+		MacFinderTagSet(files, color, have[color] != (int)files.size(), names);
+	} else {
+		MacFinderTagsClear(files);
+	}
+	return true;
+}
+
 // Files menu > Finder tools: a menu of Finder actions for the selected files
 // (or the file under cursor; on ".." the panel's folder)
 void FinderIntegration::ShowFinderMenu(Panel *panel)
@@ -213,10 +270,11 @@ void FinderIntegration::ShowFinderMenu(Panel *panel)
 	if (!panel || panel->GetMode() != NORMAL_PANEL) {
 		return;
 	}
-	enum { FINDER_REVEAL, FINDER_GET_INFO, FINDER_AIRDROP };
+	enum { FINDER_REVEAL, FINDER_GET_INFO, FINDER_TAGS, FINDER_AIRDROP };
 	MenuDataEx items[] = {
 		{Msg::FinderMenuReveal,  LIF_SELECTED, 0},
 		{Msg::FinderMenuGetInfo, 0,            0},
+		{Msg::FinderMenuTags,    0,            0},
 		{Msg::FinderMenuAirDrop, 0,            0},
 	};
 	VMenu menu(Msg::FinderMenuTitle, items, ARRAYSIZE(items), ScrY - 4);
@@ -236,6 +294,17 @@ void FinderIntegration::ShowFinderMenu(Panel *panel)
 		MacRevealInFinder(files, dir.GetMB());
 	} else if (choice == FINDER_GET_INFO) {
 		MacFinderGetInfo(files, dir.GetMB());
+	} else if (choice == FINDER_TAGS) {
+		const auto &targets = files.empty() ? std::vector<std::string>{dir.GetMB()} : files;
+		if (ShowTagsMenu(targets)) {
+			panel->Update(UPDATE_KEEP_SELECTION);
+			panel->Redraw();
+			Panel *another = CtrlObject->Cp()->GetAnotherPanel(panel);
+			if (another && another->GetMode() == NORMAL_PANEL) {
+				another->Update(UPDATE_KEEP_SELECTION);
+				another->Redraw();
+			}
+		}
 	} else if (choice == FINDER_AIRDROP) {
 		MacAirDrop(files, dir.GetMB());
 	}

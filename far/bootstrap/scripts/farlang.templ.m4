@@ -2133,6 +2133,17 @@ ConfigAutoUpdateRemoteDrive
 "Автооновлення м&ережевих дисків"
 "Самаабнаўленне с&еткавых дыскаў"
 
+ConfigMacShowFinderTags
+"Показывать метки Finder перед &именами"
+"Sh&ow Finder tags before names"
+"Zobrazit štítky Finderu před názvy"
+"Finder-Tags vor den Namen anzeigen"
+"Finder-címkék megjelenítése a nevek előtt"
+"Pokaż tagi Findera przed nazwami"
+"Mostrar etiquetas de Finder antes de los nombres"
+"Показувати мітки Finder перед іменами"
+"Паказваць меткі Finder перад імёнамі"
+
 ConfigMacPasteFiles
 "Cmd+V вставляет файлы из буфера, &как в Finder"
 "Cmd+V &pastes files from the clipboard, as in Finder"
@@ -13022,6 +13033,39 @@ FinderMenuGetInfo
 "&Obtener información"
 "&Властивості"
 "&Уласцівасці"
+
+FinderMenuTags
+"&Метки"
+"&Tags"
+"Š&títky"
+"&Tags"
+"&Címkék"
+"&Tagi"
+"&Etiquetas"
+"&Мітки"
+"&Меткі"
+
+FinderTagsTitle
+"Метки"
+"Tags"
+"Štítky"
+"Tags"
+"Címkék"
+"Tagi"
+"Etiquetas"
+"Мітки"
+"Меткі"
+
+FinderTagsRemoveAll
+"&Убрать все метки"
+"&Remove all tags"
+"&Odstranit všechny štítky"
+"Alle Tags ent&fernen"
+"Összes címke &eltávolítása"
+"&Usuń wszystkie tagi"
+"&Quitar todas las etiquetas"
+"&Прибрати всі мітки"
+"&Прыбраць усе меткі"
 
 FinderMenuAirDrop
 "Отправить через &AirDrop"
