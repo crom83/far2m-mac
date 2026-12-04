@@ -18,9 +18,9 @@ namespace FinderIntegration
 	void PublishDragSource(Panel *panel, int x, int y);
 
 	// Cmd+C: puts the selected files (or the file under cursor) of a file system
-	// panel on the macOS pasteboard as files, as Finder does; their names go there
-	// as text too. False if there is nothing to put or no GUI.
-	bool CopyFilesToPasteboard(Panel *panel);
+	// panel on the macOS pasteboard as files, as Finder does, together with text
+	// (the names far copies). False if there are no files or no GUI.
+	bool CopyFilesToPasteboard(Panel *panel, const wchar_t *text);
 
 	// Cmd+V (move=false) / Cmd+Option+V (move=true): if the pasteboard holds files,
 	// copies or moves them into the active panel's folder (macos/drop.lua) and
