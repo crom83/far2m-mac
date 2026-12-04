@@ -1201,6 +1201,13 @@ files, or the file under the cursor (on #..#: the panel's folder).
    #Send via AirDrop#   Opens the AirDrop window to send the files to a nearby iPhone, iPad or
                       Mac.
 
+   #Find with Spotlight# Finds files with Spotlight and shows them in a temporary panel:
+                      by file name, by name and contents, or by Finder tag (optionally with
+                      part of the name), in the current folder and below or on the whole Mac.
+                      Instant, as Spotlight has indexed the disk already; folders Spotlight
+                      does not index (system ones, some external disks) are not searched,
+                      use ~Find file~@FindFile@ there.
+
    #Open in Terminal#   A new Terminal window in the folder under the cursor, or in the panel's
                       folder.
 
