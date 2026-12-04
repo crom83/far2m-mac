@@ -480,6 +480,7 @@ struct Options
 	DWORD  AutoUpdateLimit; // выше этого количество автоматически не обновлять панели.
 	int AutoUpdateRemoteDrive;
 	int MacPasteFiles; // macOS: Cmd+V on a panel pastes files from the clipboard, as in Finder
+	int MacShowFinderTags; // macOS: a colored mark before names of files with Finder tags
 
 	FARString strLanguage;
 	bool SmallIcon;
