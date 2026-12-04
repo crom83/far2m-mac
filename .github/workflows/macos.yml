@@ -1,0 +1,39 @@
+name: macOS build
+
+# far2m-mac is macOS-only: this replaces upstream far2m's build.yml
+# (Ubuntu gcc/clang + macOS), which was also skipped on pushes to master in forks.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+    paths-ignore: [ '.gitignore', '**.md' ]
+  pull_request:
+    branches: [ master ]
+
+env:
+  BUILD_TYPE: Release
+
+jobs:
+  macos15-arm64:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: >
+          brew install
+          uchardet libxml2 wxwidgets libxi
+          samba libnfs neon libssh libarchive
+          luajit sqlite
+
+      - name: Relink keg-only packages
+        run: brew link libarchive --force
+
+      - name: Configure CMake
+        run: cmake -S . -B _build -Wno-dev -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DUSEWX=yes -DPYTHON=yes
+
+      - name: Build
+        run: cmake --build _build --config $BUILD_TYPE -j$(sysctl -n hw.logicalcpu)
