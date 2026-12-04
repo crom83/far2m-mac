@@ -2211,7 +2211,7 @@ $ #Settings dialog: panel#
 
   #Cmd+V pastes files from#  macOS only. Cmd+V on a file panel copies
   #the clipboard, as in#    files from the clipboard (copied in Finder,
-  #Finder#                  or with Cmd+C in far2m) into the panel
+  #Finder#                  or with Cmd+C in far2mac) into the panel
                           folder, Cmd+Option+V moves them. With the
                           option off, or a non-empty command line,
                           Cmd+V pastes text into the command line, as
