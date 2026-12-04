@@ -1,8 +1,9 @@
 -- macos/drop.lua
--- far2m-mac: files dragged from Finder onto a far2m panel.
+-- far2m-mac: files dragged from Finder onto a far2m panel, or pasted with Cmd+V.
 -- Called through a macro posted by far/src/macos/FinderIntegration.cpp:
 --   require("macos.drop").Drop({ "/path/a", "/path/b" }, column, row)
--- Asks Copy / Move / Cancel, checks name collisions itself, then lets Finder
+--   require("macos.drop").Paste({ "/path/a", "/path/b" }, "copy" or "move")
+-- Drop asks Copy / Move / Cancel; both check name collisions, then let Finder
 -- do the work in the background (its own progress window for long copies).
 
 local F = far.Flags
@@ -15,6 +16,7 @@ local M = {}
 local Lang = {
   English = {
     Title       = "Drop from Finder",
+    PasteTitle  = "Paste files",
     NotPanels   = "Drop files on a file panel",
     NotFS       = "Files can be dropped only on a file system panel",
     Items       = "Items: %d",
@@ -28,6 +30,7 @@ local Lang = {
   },
   Russian = {
     Title       = "Перенос из Finder",
+    PasteTitle  = "Вставка файлов",
     NotPanels   = "Перетаскивайте файлы на файловую панель",
     NotFS       = "Файлы можно перетаскивать только на панель файловой системы",
     Items       = "Объектов: %d",
@@ -103,7 +106,9 @@ local function TargetPanel(column, row)
   return dir and dir.Name ~= "" and dir.Name or nil
 end
 
-function M.Drop(files, column, row)
+-- files into the panel under (column, row), or the active one.
+-- op: "copy"/"move", or nil to ask; title: of the dialogs
+local function Transfer(files, column, row, op, title)
   if #files == 0 then return end
   local L = Msg()
   if not Area.Shell then
@@ -129,16 +134,18 @@ function M.Drop(files, column, row)
   end
   if #sources == 0 then return end
 
-  local what = #sources == 1 and ('"' .. basename(sources[1]) .. '"') or L.Items:format(#sources)
-  local choice = far.Message(what .. "\n" .. L.To .. "\n" .. dest, L.Title, L.Buttons)
-  if choice ~= 1 and choice ~= 2 then return end
-  local op = choice == 2 and "move" or "copy"
+  if not op then
+    local what = #sources == 1 and ('"' .. basename(sources[1]) .. '"') or L.Items:format(#sources)
+    local choice = far.Message(what .. "\n" .. L.To .. "\n" .. dest, title, L.Buttons)
+    if choice ~= 1 and choice ~= 2 then return end
+    op = choice == 2 and "move" or "copy"
+  end
 
   local replacing = "no"
   if #collisions > 0 then
     local list = table.concat(collisions, "\n", 1, math.min(#collisions, 8))
     if #collisions > 8 then list = list .. "\n" .. L.InTotal:format(#collisions) end
-    local c = far.Message(L.Exist:format(dest) .. "\n" .. list, L.Title, L.ExistBtns, "w")
+    local c = far.Message(L.Exist:format(dest) .. "\n" .. list, title, L.ExistBtns, "w")
     if c == 1 then
       replacing = "yes"
     elseif c == 2 then
@@ -161,6 +168,17 @@ function M.Drop(files, column, row)
   local cmd = table.concat(args, " ") .. " >/dev/null 2>&1 <<'FAR2M_DROP_EOF'\n" .. SCRIPT .. "FAR2M_DROP_EOF\n"
   -- In the background: far stays usable, panels refresh on their own when files appear
   os.execute("( " .. cmd .. ") &")
+end
+
+-- Files dragged from Finder onto the console cell (column, row): asks Copy/Move
+function M.Drop(files, column, row)
+  Transfer(files, column, row, nil, Msg().Title)
+end
+
+-- Cmd+V (op "copy") / Cmd+Option+V (op "move") of files on the pasteboard
+-- into the active panel, without asking, as in Finder
+function M.Paste(files, op)
+  Transfer(files, -1, -1, op, Msg().PasteTitle)
 end
 
 return M

@@ -2133,6 +2133,17 @@ ConfigAutoUpdateRemoteDrive
 "Автооновлення м&ережевих дисків"
 "Самаабнаўленне с&еткавых дыскаў"
 
+ConfigMacPasteFiles
+"Cmd+V вставляет файлы из буфера, &как в Finder"
+"Cmd+V &pastes files from the clipboard, as in Finder"
+"Cmd+V vkládá soubory ze schránky jako ve Finderu"
+"Cmd+V fügt Dateien aus der Zwischenablage ein wie im Finder"
+"Cmd+V fájlokat illeszt be a vágólapról, mint a Finder"
+"Cmd+V wkleja pliki ze schowka jak w Finderze"
+"Cmd+V pega archivos del portapapeles como en Finder"
+"Cmd+V вставляє файли з буфера, як у Finder"
+"Cmd+V устаўляе файлы з буфера, як у Finder"
+
 ConfigShowColumns
 "Показывать &заголовки колонок"
 "Show &column titles"
@@ -13257,7 +13268,7 @@ upd:"Параметры &ввода"
 "Налады ў&воду"
 
 MenuPluginsConfig
-"Параметры &внешних модулей        Alt+Shift+F9"
+"Параметры вн&ешних модулей        Alt+Shift+F9"
 "Pl&ugins configuration          Alt+Shift+F9"
 "Nastavení Plu&ginů                 Alt+Shift+F9"
 "Konfiguration von Pl&ugins       Alt+Shift+F9"
@@ -13268,8 +13279,8 @@ MenuPluginsConfig
 "Налады &знешніх дадаткаў          Alt+Shift+F9"
 
 MenuPluginsManagerSettings
-"Параметры менеджера внешних модулей"
-"Plugins manager settings"
+"Параметры менеджера вне&шних модулей"
+"Plugins manage&r settings"
 upd:"Plugins manager settings"
 upd:"Plugins manager settings"
 upd:"Plugins manager settings"
@@ -13290,7 +13301,7 @@ MenuDialogSettings
 "Налады &гутаркі"
 
 MenuVMenuSettings
-"Настройки меню"
+"Настройки мен&ю"
 "Menu settings"
 upd:"Menu settings"
 upd:"Menu settings"
@@ -13312,7 +13323,7 @@ upd:"Command line settings"
 "Налады &каманднага радка"
 
 MenuAutoCompleteSettings
-"На&стройки автозавершения и истории"
+"Настройки авто&завершения и истории"
 "AutoComplete && History settings"
 upd:"AutoComplete && History settings"
 upd:"AutoComplete && History settings"
@@ -13323,7 +13334,7 @@ upd:"AutoComplete && History settings"
 "На&лады аўтазаканчэння і гістарычных"
 
 MenuMaskGroups
-"Группы масок файлов"
+"Группы масок фай&лов"
 "Groups of file mas&ks"
 "Skupiny masek souborů"
 "Gruppe der Datenmasken"
@@ -13412,7 +13423,7 @@ MenuEditor
 
 MenuNotifications
 "Настройки &уведомлений"
-"No&tifications settings"
+"N&otifications settings"
 upd:"No&tifications settings"
 upd:"No&tifications settings"
 upd:"No&tifications settings"
@@ -13422,7 +13433,7 @@ upd:"No&tifications settings"
 "Налады &паведамленняў"
 
 MenuCodePages
-"Кодов&ые страницы"
+"Кодовые с&траницы"
 upd:"&Code pages"
 upd:"Znakové sady:"
 upd:"Tabellen"

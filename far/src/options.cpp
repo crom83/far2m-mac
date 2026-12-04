@@ -150,6 +150,7 @@ enum enumOptionsMenu
 	MENU_OPTIONS_SYSTEMSETTINGS,
 	MENU_OPTIONS_PANELSETTINGS,
 	MENU_OPTIONS_INTERFACESETTINGS,
+	MENU_OPTIONS_NOTIFICATIONSSETTINGS,
 	MENU_OPTIONS_LANGUAGES,
 	MENU_OPTIONS_INPUTSETTINGS,
 	MENU_OPTIONS_PLUGINSCONFIG,
@@ -172,7 +173,6 @@ enum enumOptionsMenu
 	MENU_OPTIONS_SEPARATOR3,
 	MENU_OPTIONS_COLORS,
 	MENU_OPTIONS_FILESHIGHLIGHTING,
-	MENU_OPTIONS_NOTIFICATIONSSETTINGS,
 	MENU_OPTIONS_SEPARATOR4,
 	MENU_OPTIONS_SAVESETUP
 };
@@ -265,7 +265,7 @@ void ShellOptions(int LastCommand, MOUSE_EVENT_RECORD *MouseEvent)
 	};
 	MenuDataEx OptionsMenu[] = {
 		{Msg::MenuSystemSettings, LIF_SELECTED, 0}, {Msg::MenuPanelSettings, 0, 0},
-		{Msg::MenuInterface, 0, 0}, {Msg::MenuLanguages, 0, 0}, {Msg::MenuInput, 0, 0},
+		{Msg::MenuInterface, 0, 0}, {Msg::MenuNotifications, 0, 0}, {Msg::MenuLanguages, 0, 0}, {Msg::MenuInput, 0, 0},
 		{Msg::MenuPluginsConfig, 0, 0}, {Msg::MenuPluginsManagerSettings, 0, 0},
 		{Msg::MenuDialogSettings, 0, 0}, {Msg::MenuVMenuSettings, 0, 0}, {Msg::MenuCmdlineSettings, 0, 0},
 		{Msg::MenuAutoCompleteSettings, 0, 0}, {Msg::MenuMaskGroups, 0, 0},
@@ -274,7 +274,7 @@ void ShellOptions(int LastCommand, MOUSE_EVENT_RECORD *MouseEvent)
 		{Msg::MenuFileDescriptions, 0, 0}, {Msg::MenuFolderInfoFiles, 0, 0}, {L"", LIF_SEPARATOR, 0},
 		{Msg::MenuViewer, 0, 0}, {Msg::MenuEditor, 0, 0}, {Msg::MenuCodePages, 0, 0},
 		{L"", LIF_SEPARATOR, 0}, {Msg::MenuColors, 0, 0}, {Msg::MenuFilesHighlighting, 0, 0},
-		{Msg::MenuNotifications, 0, 0}, {L"", LIF_SEPARATOR, 0}, {Msg::MenuSaveSetup, 0, KEY_SHIFTF9}};
+		{L"", LIF_SEPARATOR, 0}, {Msg::MenuSaveSetup, 0, KEY_SHIFTF9}};
 	MenuDataEx RightMenu[] = {
 		{Msg::MenuBriefView,        LIF_SELECTED,  KEY_CTRL1  },
 		{Msg::MenuMediumView,       0,             KEY_CTRL2  },
