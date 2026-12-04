@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sign far2m.app with a stable identity, so macOS privacy permissions
+# Sign far2mac.app with a stable identity, so macOS privacy permissions
 # (Downloads, Desktop, Automation of Finder...) survive rebuilds: an ad-hoc
 # (linker) signature changes with every build and macOS forgets them.
 #
@@ -7,12 +7,12 @@
 # Contents/MacOS, where codesign treats every file as nested code: sign each
 # of them first, then the bundle.
 #
-# Usage: codesign-bundle.sh <far2m.app> <identity: name or SHA-1 from `security find-identity -v -p codesigning`>
+# Usage: codesign-bundle.sh <far2mac.app> <identity: name or SHA-1 from `security find-identity -v -p codesigning`>
 set -e
 app="$1"
 identity="$2"
 if [ -z "$app" ] || [ -z "$identity" ]; then
-	echo "Usage: $0 <far2m.app> <codesign identity>" >&2
+	echo "Usage: $0 <far2mac.app> <codesign identity>" >&2
 	exit 2
 fi
 main="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"

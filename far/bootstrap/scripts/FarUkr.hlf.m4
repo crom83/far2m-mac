@@ -3009,7 +3009,7 @@ $ #Меню вибору кодової сторінки#
 @CodePagesSet
 $ #ANSI and OEM codepage setting#
   Switchable by #F8# and #Shift-F8# OEM and ANSI code pages are defined based on the file
-  #~~/.config/far2m/cp# (firts line is #OEM#, second is #ANSI#)
+  #~~/.config/far2mac/cp# (firts line is #OEM#, second is #ANSI#)
   or, if its absence, by environment variable #LC_CTYPE#
 
 @EditCodePageNameDlg
@@ -4459,7 +4459,7 @@ $ #Запит привілеїв адміністратора#
 @KeyMacro
 $ #Макроси #
  За замовчуванням макроси завантажуються з файлів з розширеннями #.lua# та #.moon#, що знаходяться в папці
-#~~/.config/far2m/Macros/scripts#. Докладніше див. у документі #$FARHOME/Manuals/macroapi_manual_linux.chm#.
+#~~/.config/far2mac/Macros/scripts#. Докладніше див. у документі #$FARHOME/Manuals/macroapi_manual_linux.chm#.
 
  Клавіатурні макрокоманди або макроси - це записана послідовність
 натискань клавіш. Макрос дозволяє багаторазово виконувати одну й ту саму

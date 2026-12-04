@@ -25,8 +25,8 @@ local Lang = {
     Exist       = "Already exist in %s:",
     InTotal     = "... (%d in total)",
     ExistBtns   = "&Replace;&Skip;Cancel",
-    CopyFailed  = "far2m: copying failed",
-    MoveFailed  = "far2m: moving failed",
+    CopyFailed  = "far2mac: copying failed",
+    MoveFailed  = "far2mac: moving failed",
   },
   Russian = {
     Title       = "Перенос из Finder",
@@ -39,8 +39,8 @@ local Lang = {
     Exist       = "Уже есть в %s:",
     InTotal     = "... (всего %d)",
     ExistBtns   = "&Заменить;&Пропустить;Отмена",
-    CopyFailed  = "far2m: не удалось скопировать",
-    MoveFailed  = "far2m: не удалось переместить",
+    CopyFailed  = "far2mac: не удалось скопировать",
+    MoveFailed  = "far2mac: не удалось переместить",
   },
 }
 
@@ -112,13 +112,13 @@ local function Transfer(files, column, row, op, title)
   if #files == 0 then return end
   local L = Msg()
   if not Area.Shell then
-    far.Message(L.NotPanels, "far2m", nil, "w")
+    far.Message(L.NotPanels, "far2mac", nil, "w")
     return
   end
 
   local dest = TargetPanel(column, row)
   if not dest then
-    far.Message(L.NotFS, "far2m", nil, "w")
+    far.Message(L.NotFS, "far2mac", nil, "w")
     return
   end
   dest = dest:gsub("(.)/+$", "%1")

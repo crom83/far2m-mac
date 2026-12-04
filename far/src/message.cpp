@@ -158,7 +158,7 @@ static int ShowMessageSynched(DWORD Flags, int Buttons, const wchar_t *Title, co
 	DWORD CountErrorLine = 0;
 
 	if ((Flags & MSG_DISPLAYNOTIFY) != 0) {
-		FARString strTitle(APP_BASENAME);
+		FARString strTitle(APP_TITLE);
 		if (Title && *Title)
 			strTitle = Title;
 		DisplayNotification(strTitle.CPtr(), ItemsNumber ? Items[0] : L"???");

@@ -9,7 +9,7 @@
 # Other arguments - actual command/file to be executed/opened
 ################################################################
 # For per user customization - create:
-#~/.config/far2m/open.sh
+#~/.config/far2mac/open.sh
 # note that per-user script must do 'exit 0' at the end if
 # no need to continue default implementation of main open.sh
 ################################################################
@@ -17,14 +17,14 @@
 what=$1
 shift
 
-# Define EXEC_TERM here to allow overriding its from ~/.config/far2m/open.sh
+# Define EXEC_TERM here to allow overriding its from ~/.config/far2mac/open.sh
 EXEC_TERM=xterm
 if [ ! -z "$DESKTOP_SESSION" ] && [ -x /etc/alternatives/x-terminal-emulator ] ; then
 	EXEC_TERM=/etc/alternatives/x-terminal-emulator
 fi
 
-if [ -x ~/.config/far2m/open.sh ]; then
-. ~/.config/far2m/open.sh
+if [ -x ~/.config/far2mac/open.sh ]; then
+. ~/.config/far2mac/open.sh
 fi
 
 if [ "$what" = "exec" ] ; then

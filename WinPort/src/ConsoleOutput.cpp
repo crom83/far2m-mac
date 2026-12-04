@@ -73,7 +73,7 @@ ConsoleOutput::ConsoleOutput() :
 	_attributes(FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED)
 {
 	memset(&_cursor.pos, 0, sizeof(_cursor.pos));
-	MB2Wide(APP_BASENAME, _title);
+	MB2Wide(APP_TITLE, _title);
 	_scroll_callback.pfn = NULL;
 	_cursor.height = 15;
 	_cursor.visible = true;
