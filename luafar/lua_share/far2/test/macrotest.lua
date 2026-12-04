@@ -957,6 +957,7 @@ local function test_Far_GetConfig()
     "System.DriveDisconnectMode",
     "System.DriveExceptions",
     "System.DriveMenuMode2",
+    "System.DriveShowHiddenVolumes", -- far2mac, macOS only
     "System.ExcludeCmdHistory",
     "System.FileSearchMode",
     "System.FindAlternateStreams",
