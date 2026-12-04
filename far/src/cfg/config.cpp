@@ -208,6 +208,9 @@ void PanelSettings()
 	AutoUpdateLimit->Indent(4);
 	AutoUpdateText->Indent(4);
 	Builder.AddCheckbox(Msg::ConfigAutoUpdateRemoteDrive, &Opt.AutoUpdateRemoteDrive);
+#ifdef __APPLE__
+	Builder.AddCheckbox(Msg::ConfigMacPasteFiles, &Opt.MacPasteFiles);
+#endif
 
 	Builder.AddSeparator();
 	Builder.AddCheckbox(Msg::ConfigShowColumns, &Opt.ShowColumnTitles);

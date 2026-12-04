@@ -7,6 +7,7 @@ Far2mMacOpenPath: a folder or file opened with far2mac.app
 (drag onto the Dock icon, "Open With", `open -a far2mac.app <path>`).
 Far2mMacDropFiles: files dragged from Finder onto the far2m window.
 Far2mMacGetDragFiles: files dragged from a far2m panel out of the window.
+CopyFilesToPasteboard / PasteFilesFromPasteboard: Cmd+C / Cmd+V of files.
 
 The GUI backend receives the path on the main (Cocoa) thread and queues a
 CALLBACK_EVENT into the console input; when far dequeues it, on far's own
@@ -29,6 +30,9 @@ on it.
 #include <WideMB.h>
 #include <sys/stat.h>
 #include <mutex>
+#include <string>
+#include <vector>
+#include <dlfcn.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -100,9 +104,10 @@ static std::mutex s_drag_mutex;
 static int s_drag_x = -1, s_drag_y = -1;
 static std::string s_drag_files; // '\0'-separated
 
-void FinderIntegration::PublishDragSource(Panel *panel, int x, int y)
+// Full paths of the files Panel would act on: selection or the file under cursor
+static std::vector<std::string> PanelFiles(Panel *panel)
 {
-	std::string files;
+	std::vector<std::string> files;
 	if (panel && panel->GetMode() == NORMAL_PANEL) {
 		FARString dir, name;
 		panel->GetCurDir(dir);
@@ -114,17 +119,69 @@ void FinderIntegration::PublishDragSource(Panel *panel, int x, int y)
 		panel->GetSelNameCompat(nullptr, attr);
 		while (panel->GetSelNameCompat(&name, attr)) {
 			if (!TestParentFolderName(name)) {
-				files+= prefix;
-				files+= name.GetMB();
-				files+= '\0';
+				files.emplace_back(prefix + name.GetMB());
 			}
 		}
+	}
+	return files;
+}
+
+void FinderIntegration::PublishDragSource(Panel *panel, int x, int y)
+{
+	std::string files;
+	for (const auto &f : PanelFiles(panel)) {
+		files+= f;
+		files+= '\0';
 	}
 
 	std::lock_guard<std::mutex> lock(s_drag_mutex);
 	s_drag_x = files.empty() ? -1 : x;
 	s_drag_y = files.empty() ? -1 : y;
 	s_drag_files.swap(files);
+}
+
+// Functions of the GUI backend (WinPort/src/Backend/WX/Mac/filepasteboard.mm),
+// absent with the TTY backend
+typedef bool (*PasteboardSetFiles_t)(const char *files, const char *text);
+typedef char *(*PasteboardGetFiles_t)();
+
+bool FinderIntegration::CopyFilesToPasteboard(Panel *panel, const wchar_t *text)
+{
+	static auto set_files = (PasteboardSetFiles_t)dlsym(RTLD_DEFAULT, "Far2mMacPasteboardSetFiles");
+	if (!set_files) {
+		return false;
+	}
+	const auto files = PanelFiles(panel);
+	if (files.empty()) {
+		return false;
+	}
+	std::string list;
+	for (const auto &f : files) {
+		list+= f;
+		list+= '\0';
+	}
+	return set_files(list.c_str(), text ? Wide2MB(text).c_str() : "");
+}
+
+bool FinderIntegration::PasteFilesFromPasteboard(bool move)
+{
+	static auto get_files = (PasteboardGetFiles_t)dlsym(RTLD_DEFAULT, "Far2mMacPasteboardGetFiles");
+	if (!get_files || !CtrlObject) {
+		return false;
+	}
+	char *files = get_files();
+	if (!files) {
+		return false;
+	}
+	std::wstring seq = L"require(\"macos.drop\").Paste({";
+	for (const char *f = files; *f; f+= strlen(f) + 1) {
+		seq+= LuaLongString(MB2Wide(f));
+		seq+= L",";
+	}
+	free(files);
+	seq+= move ? L"}, \"move\")" : L"}, \"copy\")";
+	CtrlObject->Macro.PostNewMacro(seq.c_str(), 0);
+	return true;
 }
 
 // GUI thread: files published for a press at cell (x, y), as a malloc'ed
