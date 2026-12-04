@@ -6,7 +6,7 @@
 # $2= object
 ################################################################
 # For per user customization - create:
-#~/.config/far2m/notify.sh
+#~/.config/far2mac/notify.sh
 # note that per-user script must do 'exit 0' at the end if
 # no need to continue default implementation of main notify.sh
 ################################################################
@@ -14,8 +14,8 @@
 action=$1
 object=$2 
 
-if [ -x ~/.config/far2m/notify.sh ]; then
-. ~/.config/far2m/notify.sh
+if [ -x ~/.config/far2mac/notify.sh ]; then
+. ~/.config/far2mac/notify.sh
 fi
 
 if command -v notify-send >/dev/null 2>&1; then #GNOME

@@ -77,7 +77,7 @@ static std::string GetMyHomeUncached()
 	}
 
 	// fallback to in-temp location
-	return GetTempSubdirUncached(APP_BASENAME "_home");
+	return GetTempSubdirUncached(APP_PROFILE_NAME "_home");
 }
 
 const std::string &GetMyHome()
@@ -158,7 +158,7 @@ public:
 				_base_path+= GOOD_SLASH;
 			}
 
-			_base_path+= APP_BASENAME;
+			_base_path+= APP_PROFILE_NAME;
 
 			if (!settings.empty()) {
 				_base_path+= "/custom/";
@@ -225,7 +225,7 @@ std::string InMyCache(const char *subpath, bool create_path)
 
 std::string InMyTemp(const char *subpath)
 {
-	static std::string temp(GetTempSubdirUncached(APP_BASENAME));
+	static std::string temp(GetTempSubdirUncached(APP_PROFILE_NAME));
 	std::string path = temp;
 	path+= GOOD_SLASH;
 	if (subpath) {

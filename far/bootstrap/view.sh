@@ -30,13 +30,13 @@ FILEMIME="$(echo -n ': ' ; file --brief --mime -- "$1")"
 FILECHARSET="$(echo "$FILEMIME" | sed -n -e 's/^.\{0,100\}: .\{1,100\};[ ]\{0,10\}charset=\([a-zA-Z0-9\-]\{1,20\}\).\{0,30\}$/\1/p')"
 
 # Optional per-user script
-if [ -x ~/.config/far2m/view.sh ]; then
+if [ -x ~/.config/far2mac/view.sh ]; then
 	# safely source this script from user config dir if it copied there without changes
 	export far2m_view_per_user_script_sourced=$((${far2m_view_per_user_script_sourced:-0}+0))
 	if [ ${far2m_view_per_user_script_sourced} -lt 1 ]; then
 		export far2m_view_per_user_script_sourced=$((${far2m_view_per_user_script_sourced}+1))
 		if [ ${far2m_view_per_user_script_sourced} -eq 1 ]; then
-			. ~/.config/far2m/view.sh
+			. ~/.config/far2mac/view.sh
 		fi
 	fi
 fi

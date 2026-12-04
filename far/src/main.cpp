@@ -71,7 +71,7 @@ static unsigned int gMainThreadID;
 
 static void print_help(const char *self)
 {
-	printf(R"===(FAR2M - dual-panel file manager with built-in terminal
+	printf(R"===(FAR2MAC - dual-panel file manager with built-in terminal
 Usage: %s [switches] [[-cd] apath [[-cd] ppath]]
 
 where

@@ -1,7 +1,7 @@
 -- Shared out-of-process Python 3 runner & Far 3 / far2m helper library
 -- Place in:
 --   Far 3: %FARPROFILE%\Macros\modules\pyrunner.lua
---   far2m: ~/.config/far2m/Macros/modules/pyrunner.lua
+--   far2m: ~/.config/far2mac/Macros/modules/pyrunner.lua
 
 local F = far.Flags
 local M = {}
