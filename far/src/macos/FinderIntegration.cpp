@@ -6,6 +6,7 @@ macOS: paths that Finder hands to far2m.app.
 Far2mMacOpenPath: a folder or file opened with far2m.app
 (drag onto the Dock icon, "Open With", `open -a far2m.app <path>`).
 Far2mMacDropFiles: files dragged from Finder onto the far2m window.
+Far2mMacGetDragFiles: files dragged from a far2m panel out of the window.
 
 The GUI backend receives the path on the main (Cocoa) thread and queues a
 CALLBACK_EVENT into the console input; when far dequeues it, on far's own
@@ -19,11 +20,17 @@ on it.
 
 #include "headers.hpp"
 
+#include "FinderIntegration.hpp"
 #include "ctrlobj.hpp"
 #include "macro.hpp"
+#include "panel.hpp"
+#include "pathmix.hpp"
 
 #include <WideMB.h>
 #include <sys/stat.h>
+#include <mutex>
+#include <string.h>
+#include <stdlib.h>
 
 // Lua long-bracket string literal that cannot be terminated by the content
 static std::wstring LuaLongString(const std::wstring &s)
@@ -86,6 +93,54 @@ extern "C" __attribute__ ((visibility("default"))) void Far2mMacDropFiles(const 
 	seq+= L"}, " + std::to_wstring(column) + L", " + std::to_wstring(row) + L")";
 
 	CtrlObject->Macro.PostNewMacro(seq.c_str(), 0);
+}
+
+// Drag source published by far's thread on a left press, read by the GUI thread
+static std::mutex s_drag_mutex;
+static int s_drag_x = -1, s_drag_y = -1;
+static std::string s_drag_files; // '\0'-separated
+
+void FinderIntegration::PublishDragSource(Panel *panel, int x, int y)
+{
+	std::string files;
+	if (panel && panel->GetMode() == NORMAL_PANEL) {
+		FARString dir, name;
+		panel->GetCurDir(dir);
+		std::string prefix = dir.GetMB();
+		if (prefix.empty() || prefix.back() != '/') {
+			prefix+= '/';
+		}
+		DWORD attr = 0;
+		panel->GetSelNameCompat(nullptr, attr);
+		while (panel->GetSelNameCompat(&name, attr)) {
+			if (!TestParentFolderName(name)) {
+				files+= prefix;
+				files+= name.GetMB();
+				files+= '\0';
+			}
+		}
+	}
+
+	std::lock_guard<std::mutex> lock(s_drag_mutex);
+	s_drag_x = files.empty() ? -1 : x;
+	s_drag_y = files.empty() ? -1 : y;
+	s_drag_files.swap(files);
+}
+
+// GUI thread: files published for a press at cell (x, y), as a malloc'ed
+// '\0'-separated list ending with an empty string; nullptr if none.
+extern "C" __attribute__ ((visibility("default"))) char *Far2mMacGetDragFiles(int x, int y)
+{
+	std::lock_guard<std::mutex> lock(s_drag_mutex);
+	if (s_drag_files.empty() || x != s_drag_x || y != s_drag_y) {
+		return nullptr;
+	}
+	char *out = (char *)malloc(s_drag_files.size() + 1);
+	if (out) {
+		memcpy(out, s_drag_files.data(), s_drag_files.size());
+		out[s_drag_files.size()] = 0;
+	}
+	return out;
 }
 
 #endif

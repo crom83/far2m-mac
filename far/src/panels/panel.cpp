@@ -71,6 +71,7 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "DialogBuilder.hpp"
 #include "setattr.hpp"
 #include "farcolors.hpp"
+#include "macos/FinderIntegration.hpp"
 #include "panel.hpp"
 #include "drivemix.hpp"
 #include "xlat.hpp"
@@ -1020,6 +1021,9 @@ bool Panel::PanelProcessMouse(MOUSE_EVENT_RECORD *MouseEvent, int &RetCode)
 			DragX = MouseEvent->dwMousePosition.X;
 			DragY = MouseEvent->dwMousePosition.Y;
 			DragMove = ShiftPressed != 0;
+#ifdef __APPLE__
+			FinderIntegration::PublishDragSource(this, DragX, DragY);
+#endif
 		}
 	}
 

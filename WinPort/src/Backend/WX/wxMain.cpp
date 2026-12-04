@@ -1866,6 +1866,16 @@ void WinPortPanel::OnMouse( wxMouseEvent &event )
 
 	COORD pos_char = TranslateMousePosition( event );
 
+#ifdef __APPLE__
+	if (event.LeftDown()) {
+		_mac_press_cell = pos_char;
+		_mac_drag_out_done = false;
+	}
+	if (event.Dragging() && event.LeftIsDown() && !_mac_drag_out_done && MacTryDragOut(event)) {
+		return;
+	}
+#endif
+
 	DWORD mode = 0;
 	if (!WINPORT(GetConsoleMode)(NULL, &mode))
 		mode = 0;
@@ -1884,6 +1894,48 @@ void WinPortPanel::OnMouse( wxMouseEvent &event )
 	else if (mode&ENABLE_MOUSE_INPUT)
 		OnMouseNormal( event, pos_char );
 }
+
+#ifdef __APPLE__
+// far's own panel drag (left button held on a file) continued out of the window:
+// hand the files far published for this press (far/src/macos/FinderIntegration.cpp)
+// to a native drag, so they can be dropped on Finder or any other app.
+bool WinPortPanel::MacTryDragOut(wxMouseEvent &event)
+{
+	const wxPoint pt = event.GetPosition();
+	const wxSize sz = GetClientSize();
+	if (pt.x >= 0 && pt.y >= 0 && pt.x < sz.GetWidth() && pt.y < sz.GetHeight()) {
+		return false;
+	}
+
+	typedef char *(*Far2mMacGetDragFiles_t)(int x, int y);
+	static Far2mMacGetDragFiles_t s_get_drag_files = (Far2mMacGetDragFiles_t)dlsym(RTLD_DEFAULT, "Far2mMacGetDragFiles");
+	char *list = s_get_drag_files ? s_get_drag_files(_mac_press_cell.X, _mac_press_cell.Y) : nullptr;
+	if (!list) {
+		return false; // not a press on a file, or far hasn't handled the press yet
+	}
+
+	wxFileDataObject data;
+	size_t count = 0;
+	for (const char *p = list; *p; p+= strlen(p) + 1, ++count) {
+		data.AddFile(wxString::FromUTF8(p));
+	}
+	free(list);
+
+	_mac_drag_out_done = true;
+	wxDropSource source(data, this);
+	const wxDragResult result = source.DoDragDrop(wxDrag_AllowMove);
+	fprintf(stderr, "MacTryDragOut: %u file(s), result=%d\n", (unsigned)count, (int)result);
+
+	// The drag session ate the button release: tell far, at the press cell,
+	// so its own drag ends there without copying anything.
+	_mouse_state&= ~FROM_LEFT_1ST_BUTTON_PRESSED;
+	INPUT_RECORD ir{MOUSE_EVENT};
+	ir.Event.MouseEvent.dwButtonState = _mouse_state;
+	ir.Event.MouseEvent.dwMousePosition = _mac_press_cell;
+	wxConsoleInputShim::Enqueue(&ir, 1);
+	return true;
+}
+#endif
 
 void WinPortPanel::OnMouseNormal( wxMouseEvent &event, COORD pos_char)
 {

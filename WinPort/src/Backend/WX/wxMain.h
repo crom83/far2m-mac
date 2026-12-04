@@ -199,6 +199,10 @@ public:
 	virtual void *OnConsoleGetNativeWindowHandle() override;
 #ifdef __APPLE__
 	bool OnMacDropFiles(wxCoord x, wxCoord y, const wxArrayString &filenames);
+private:
+	COORD _mac_press_cell{};
+	bool _mac_drag_out_done{false};
+	bool MacTryDragOut(wxMouseEvent &event);
 #endif
 };
 
