@@ -11,7 +11,7 @@ of getting SIGBUS/SIGSEGV due to underlying FS failure it silently
 substitutes file's view with a dummy zero-filled view.
 The only way to be informed about IO error is to use IsDummy()
  2. For unrelevant to mappings SIGBUS/SIGSEGV it generates
-crash reports writing them into ~/.config/far2m/crash.log
+crash reports writing them into ~/.config/far2mac/crash.log
 */
 
 class SafeMMap

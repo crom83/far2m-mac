@@ -2924,7 +2924,7 @@ codepage back. Клавиша #F4# позволяет изменять отоб�
 @CodePagesSet
 $ #ANSI and OEM codepage setting#
   Switchable by #F8# and #Shift-F8# OEM and ANSI code pages are defined based on the file
-  #~~/.config/far2m/cp# (firts line is #OEM#, second is #ANSI#)
+  #~~/.config/far2mac/cp# (firts line is #OEM#, second is #ANSI#)
   or, if its absence, by environment variable #LC_CTYPE#
 
 @EditCodePageNameDlg
@@ -4271,7 +4271,7 @@ $ #Запрос привилегий администратора#
 @KeyMacro
 $ #Macro commands#
  By default macros are loaded from files with #.lua# and #.moon# extensions residing in folder
-#~~/.config/far2m/Macros/scripts#. See more details in #$FARHOME/Manuals/macroapi_manual_linux.chm#.
+#~~/.config/far2mac/Macros/scripts#. See more details in #$FARHOME/Manuals/macroapi_manual_linux.chm#.
 
  Keyboard macro commands or macro commands - are recorded sequences of key
 presses that can be used to perform repetitive task unlimited number of times

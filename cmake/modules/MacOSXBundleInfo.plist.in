@@ -57,7 +57,7 @@
 	<key>CFBundleVersion</key>
 	<string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>far2m asks Finder to copy or move files you drag from Finder onto a far2m panel.</string>
+	<string>far2mac asks Finder to copy or move files you drag from Finder onto a far2mac panel.</string>
 	<key>CSResourcesFileMapped</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>

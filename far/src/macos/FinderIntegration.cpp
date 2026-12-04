@@ -1,10 +1,10 @@
 /*
 FinderIntegration.cpp
 
-macOS: paths that Finder hands to far2m.app.
+macOS: paths that Finder hands to far2mac.app.
 
-Far2mMacOpenPath: a folder or file opened with far2m.app
-(drag onto the Dock icon, "Open With", `open -a far2m.app <path>`).
+Far2mMacOpenPath: a folder or file opened with far2mac.app
+(drag onto the Dock icon, "Open With", `open -a far2mac.app <path>`).
 Far2mMacDropFiles: files dragged from Finder onto the far2m window.
 Far2mMacGetDragFiles: files dragged from a far2m panel out of the window.
 

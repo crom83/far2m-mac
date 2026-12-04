@@ -3,15 +3,15 @@
 # This script used by FAR to move files to Trash
 ################################################################
 # For per user customization - create:
-#~/.config/far2m/trash.sh
+#~/.config/far2mac/trash.sh
 # note that per-user script must do 'exit 0' at the end if
 # no need to continue default implementation of main trash.sh
 ################################################################
 
 set -e
 
-if [ -x ~/.config/far2m/trash.sh ]; then
-. ~/.config/far2m/trash.sh
+if [ -x ~/.config/far2mac/trash.sh ]; then
+. ~/.config/far2mac/trash.sh
 fi
 
 if command -v kioclient >/dev/null 2>&1; then
