@@ -317,6 +317,36 @@ bool WinPortApp::OnInit()
 	return true;
 }
 
+#ifdef __APPLE__
+// Runs on far's thread when it dequeues the event, see far/src/macos/OpenPath.cpp
+static void MacOpenPathCallback(void *context)
+{
+	std::unique_ptr<std::string> path(static_cast<std::string *>(context));
+	typedef void (*Far2mMacOpenPath_t)(const char *path);
+	static Far2mMacOpenPath_t s_open_path = (Far2mMacOpenPath_t)dlsym(RTLD_DEFAULT, "Far2mMacOpenPath");
+	if (s_open_path) {
+		s_open_path(path->c_str());
+	} else {
+		fprintf(stderr, "MacOpenPathCallback: Far2mMacOpenPath not found\n");
+	}
+}
+
+// Folders/files from Finder: drop on the Dock icon, "Open With", `open -a far2m.app <path>`
+void WinPortApp::MacOpenFiles(const wxArrayString &fileNames)
+{
+	for (const auto &name : fileNames) {
+		fprintf(stderr, "MacOpenFiles: '%s'\n", (const char *)name.utf8_str());
+		INPUT_RECORD ir{CALLBACK_EVENT};
+		ir.Event.CallbackEvent.Function = MacOpenPathCallback;
+		ir.Event.CallbackEvent.Context = new std::string(name.utf8_str());
+		wxConsoleInputShim::Enqueue(&ir, 1);
+	}
+	if (g_winport_frame) {
+		g_winport_frame->Raise();
+	}
+}
+#endif
+
 ////////////////////////////////////////// frame
 
 wxBEGIN_EVENT_TABLE(WinPortFrame, wxFrame)
