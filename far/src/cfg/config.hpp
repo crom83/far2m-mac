@@ -431,6 +431,7 @@ struct Options
 	int ChangeDriveMode;
 	int ChangeDriveDisconnectMode;
 	FARString ChangeDriveExceptions;
+	int ChangeDriveShowHiddenVolumes; // macOS: also volumes Finder hides (MNT_DONTBROWSE)
 	FARString ChangeDriveColumn2, ChangeDriveColumn3;
 
 	int SaveHistory;
