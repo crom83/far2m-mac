@@ -10,6 +10,47 @@ local band = bit64.band
 
 local M = {}
 
+-- Messages by far's interface language (FARLANG), English as fallback
+local function plural_ru(n, one, few, many)
+  local n10, n100 = n % 10, n % 100
+  if n10 == 1 and n100 ~= 11 then return one end
+  if n10 >= 2 and n10 <= 4 and (n100 < 12 or n100 > 14) then return few end
+  return many
+end
+
+local Lang = {
+  English = {
+    Title       = "Drop from Finder",
+    NotPanels   = "Drop files on a file panel",
+    NotFS       = "Files can be dropped only on a file system panel",
+    Items       = function(n) return n .. " items" end,
+    To          = "to",
+    Buttons     = "&Copy;&Move;Cancel",
+    Exist       = "Already exist in %s:",
+    InTotal     = "... (%d in total)",
+    ExistBtns   = "&Replace;&Skip;Cancel",
+    CopyFailed  = "far2m: copying failed",
+    MoveFailed  = "far2m: moving failed",
+  },
+  Russian = {
+    Title       = "Перенос из Finder",
+    NotPanels   = "Перетаскивайте файлы на файловую панель",
+    NotFS       = "Файлы можно перетаскивать только на панель файловой системы",
+    Items       = function(n) return n .. " " .. plural_ru(n, "объект", "объекта", "объектов") end,
+    To          = "в",
+    Buttons     = "&Копировать;&Переместить;Отмена",
+    Exist       = "Уже есть в %s:",
+    InTotal     = "... (всего %d)",
+    ExistBtns   = "&Заменить;&Пропустить;Отмена",
+    CopyFailed  = "far2m: не удалось скопировать",
+    MoveFailed  = "far2m: не удалось переместить",
+  },
+}
+
+local function Msg()
+  return Lang[win.GetEnv("FARLANG")] or Lang.English
+end
+
 local function basename(path)
   return path:match("([^/]+)/*$") or path
 end
@@ -22,14 +63,15 @@ local function shquote(s)
   return "'" .. s:gsub("'", [['\'']]) .. "'"
 end
 
--- AppleScript run by osascript: argv = op, replacing, dest, sources...
+-- AppleScript run by osascript: argv = op, replacing, error title, dest, sources...
 local SCRIPT = [[
 on run argv
   set op to item 1 of argv
   set replacingItems to (item 2 of argv is "yes")
-  set dest to (POSIX file (item 3 of argv)) as alias
+  set errTitle to item 3 of argv
+  set dest to (POSIX file (item 4 of argv)) as alias
   set srcs to {}
-  repeat with i from 4 to count of argv
+  repeat with i from 5 to count of argv
     set end of srcs to ((POSIX file (item i of argv)) as alias)
   end repeat
   try
@@ -41,7 +83,7 @@ on run argv
       end if
     end tell
   on error errMsg
-    display alert "far2m: " & op & " failed" message errMsg as warning
+    display alert errTitle message errMsg as warning
   end try
 end run
 ]]
@@ -69,14 +111,15 @@ end
 
 function M.Drop(files, column, row)
   if #files == 0 then return end
+  local L = Msg()
   if not Area.Shell then
-    far.Message("Drop files on a file panel", "far2m", nil, "w")
+    far.Message(L.NotPanels, "far2m", nil, "w")
     return
   end
 
   local dest = TargetPanel(column, row)
   if not dest then
-    far.Message("Files can be dropped only on a file system panel", "far2m", nil, "w")
+    far.Message(L.NotFS, "far2m", nil, "w")
     return
   end
   dest = dest:gsub("(.)/+$", "%1")
@@ -92,17 +135,16 @@ function M.Drop(files, column, row)
   end
   if #sources == 0 then return end
 
-  local what = #sources == 1 and ('"' .. basename(sources[1]) .. '"') or (#sources .. " items")
-  local choice = far.Message(what .. "\nto\n" .. dest, "Drop from Finder", "&Copy;&Move;Cancel")
+  local what = #sources == 1 and ('"' .. basename(sources[1]) .. '"') or L.Items(#sources)
+  local choice = far.Message(what .. "\n" .. L.To .. "\n" .. dest, L.Title, L.Buttons)
   if choice ~= 1 and choice ~= 2 then return end
   local op = choice == 2 and "move" or "copy"
 
   local replacing = "no"
   if #collisions > 0 then
     local list = table.concat(collisions, "\n", 1, math.min(#collisions, 8))
-    if #collisions > 8 then list = list .. "\n... (" .. #collisions .. " in total)" end
-    local c = far.Message("Already exist in " .. dest .. ":\n" .. list,
-      "Drop from Finder", "&Replace;&Skip;Cancel", "w")
+    if #collisions > 8 then list = list .. "\n" .. L.InTotal:format(#collisions) end
+    local c = far.Message(L.Exist:format(dest) .. "\n" .. list, L.Title, L.ExistBtns, "w")
     if c == 1 then
       replacing = "yes"
     elseif c == 2 then
@@ -119,7 +161,8 @@ function M.Drop(files, column, row)
     end
   end
 
-  local args = { "osascript", "-", op, replacing, shquote(dest) }
+  local args = { "osascript", "-", op, replacing,
+    shquote(op == "move" and L.MoveFailed or L.CopyFailed), shquote(dest) }
   for _, src in ipairs(sources) do args[#args + 1] = shquote(src) end
   local cmd = table.concat(args, " ") .. " >/dev/null 2>&1 <<'FAR2M_DROP_EOF'\n" .. SCRIPT .. "FAR2M_DROP_EOF\n"
   -- In the background: far stays usable, panels refresh on their own when files appear
