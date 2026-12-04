@@ -36,6 +36,7 @@ on it.
 #include "macro.hpp"
 #include "panel.hpp"
 #include "pathmix.hpp"
+#include "message.hpp"
 #include "strmix.hpp"
 
 #include <WideMB.h>
@@ -309,7 +310,39 @@ static void SpotlightSearch(const FARString &folder)
 	if (mdfind.empty()) {
 		return;
 	}
-	const std::wstring cmd = L"tmp:+replace <" + mdfind;
+	// Run here, not as TmpPanel's "tmp: <command": that one shows the console for a
+	// moment. The found paths go to a list file, which TmpPanel opens without running
+	// anything.
+	std::string found;
+	{
+		Message(0, 0, Msg::SpotlightTitle, Msg::SpotlightSearching);
+		FILE *p = popen(Wide2MB(mdfind.c_str()).c_str(), "r");
+		if (p) {
+			char buf[4096];
+			size_t n;
+			while ((n = fread(buf, 1, sizeof(buf), p)) > 0) {
+				found.append(buf, n);
+			}
+			pclose(p);
+		}
+	}
+	if (found.find_first_not_of("\n") == std::string::npos) {
+		Message(0, 1, Msg::SpotlightTitle, Msg::SpotlightNothing, Msg::Ok);
+		return;
+	}
+	const char *tmpdir = getenv("TMPDIR");
+	std::string list = tmpdir && *tmpdir ? tmpdir : "/tmp";
+	if (list.back() != '/') {
+		list+= '/';
+	}
+	list+= "far2mac-spotlight-" + std::to_string(getpid()) + ".list";
+	FILE *f = fopen(list.c_str(), "w");
+	if (!f) {
+		return;
+	}
+	fwrite(found.data(), 1, found.size(), f);
+	fclose(f);
+	const std::wstring cmd = L"tmp:+replace \"" + MB2Wide(list.c_str()) + L"\""; // TmpPanel unquotes "..."
 	CtrlObject->Plugins.ProcessCommandLine(cmd.c_str());
 }
 

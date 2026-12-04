@@ -13166,6 +13166,28 @@ SpotlightHere
 "Лише в &теці"
 "Толькі ў &тэчцы"
 
+SpotlightSearching
+"Поиск..."
+"Searching..."
+"Hledání..."
+"Suche..."
+"Keresés..."
+"Wyszukiwanie..."
+"Buscando..."
+"Пошук..."
+"Пошук..."
+
+SpotlightNothing
+"Ничего не найдено"
+"Nothing found"
+"Nic nenalezeno"
+"Nichts gefunden"
+"Nincs találat"
+"Nic nie znaleziono"
+"No se encontró nada"
+"Нічого не знайдено"
+"Нічога не знойдзена"
+
 MenuSelectGroup
 "Пометить &группу       Gray +"
 "Select &group       Gray +"
