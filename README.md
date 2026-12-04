@@ -10,6 +10,19 @@
 > Added here on top of far2m:
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
 >   follows the panel cursor, like in Finder.
+> - TTY backend decodes Shift+F5..F12 as sent by macOS Terminal.app.
+>
+> macOS notes:
+> - The GUI backend (`-DUSEWX=yes`, needs `brew install wxwidgets`) gets every key combination
+>   directly from macOS and is the recommended way to run far2m on a Mac.
+> - In **Terminal.app** many combinations never reach far2m: Shift+F1..F4 and Ctrl+Fn send nothing,
+>   Option+Fn are sent as other F-keys. `far2m-terminal-setup.sh` (installed next to the far2m binary)
+>   creates and imports a Terminal profile "far2m" with xterm-style codes for all Shift/Option/Ctrl
+>   combinations of F-keys, arrows, Home/End/PgUp/PgDn (Fn+arrows) and Option as Meta;
+>   `--default` also makes it the default profile. Modifier keys pressed alone (keybar switching)
+>   still cannot be seen in Terminal.app.
+> - **ArcLite** needs the 7-Zip library `7z.so`/`7z.dylib`, which is not bundled:
+>   `brew install p7zip` provides `/opt/homebrew/lib/p7zip/7z.so`, where ArcLite finds it.
 >
 > Developed and tested on macOS only. For Linux/BSD please use the upstream projects above.
 > The original far2m README follows below.
