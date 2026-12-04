@@ -333,6 +333,9 @@ public:
 	bool SaveShortcutFolder(int Pos);
 
 	static void EndDrag();
+#ifdef __APPLE__
+	static bool IsDragHintShown();
+#endif
 	void Hide() override;
 	void Show() override;
 	int SetPluginCommand(int Command, int Param1, LONG_PTR Param2);

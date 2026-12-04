@@ -1076,9 +1076,19 @@ void FilePanels::DisplayObject()
 int  FilePanels::ProcessMouse(MOUSE_EVENT_RECORD *MouseEvent)
 {
 	if (!ActivePanel->ProcessMouse(MouseEvent))
-		if (!GetAnotherPanel(ActivePanel)->ProcessMouse(MouseEvent))
+		if (!GetAnotherPanel(ActivePanel)->ProcessMouse(MouseEvent)) {
+#ifdef __APPLE__
+			// A panel drag released outside both panels (key bar, command line): end it
+			if (!(MouseEvent->dwButtonState & (FROM_LEFT_1ST_BUTTON_PRESSED | RIGHTMOST_BUTTON_PRESSED))) {
+				const bool hint_shown = Panel::IsDragHintShown();
+				Panel::EndDrag();
+				if (hint_shown)
+					Redraw();
+			}
+#endif
 			if (!MainKeyBar.ProcessMouse(MouseEvent))
 				CtrlObject->CmdLine->ProcessMouse(MouseEvent);
+		}
 
 #ifdef __APPLE__
 	QuickLookFollow();

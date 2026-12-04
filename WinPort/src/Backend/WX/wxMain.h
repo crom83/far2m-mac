@@ -19,6 +19,7 @@
 #include <wx/debug.h>
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
+#include <wx/dnd.h>
 
 #include "ExclusiveHotkeys.h"
 #include <set>
@@ -196,6 +197,23 @@ public:
 	virtual void OnTouchbarKey(bool alternate, int index);
 	void SetClientCharSize(int cw, int ch);
 	virtual void *OnConsoleGetNativeWindowHandle() override;
+#ifdef __APPLE__
+	bool OnMacDropFiles(wxCoord x, wxCoord y, const wxArrayString &filenames);
+	// While our own drag (MacTryDragOut) is back over the window: far's drag goes on
+	bool IsMacDraggingOut() const { return _mac_dragging_out; }
+	void OnMacOwnDragOver(wxCoord x, wxCoord y);
+	void OnMacOwnDragLeave();
+	void OnMacOwnDrop(wxCoord x, wxCoord y);
+private:
+	COORD _mac_press_cell{};
+	bool _mac_drag_out_done{false};
+	bool _mac_dragging_out{false};
+	bool _mac_own_drop_done{false};
+	COORD _mac_own_drag_cell{-1, -1};
+	bool MacTryDragOut(wxMouseEvent &event);
+	COORD MacCellFromPoint(wxCoord x, wxCoord y);
+	void MacSendMouse(COORD cell, bool left_held);
+#endif
 };
 
 ///////////////////////////////////////////

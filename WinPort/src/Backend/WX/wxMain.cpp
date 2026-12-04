@@ -318,7 +318,7 @@ bool WinPortApp::OnInit()
 }
 
 #ifdef __APPLE__
-// Runs on far's thread when it dequeues the event, see far/src/macos/OpenPath.cpp
+// Runs on far's thread when it dequeues the event, see far/src/macos/FinderIntegration.cpp
 static void MacOpenPathCallback(void *context)
 {
 	std::unique_ptr<std::string> path(static_cast<std::string *>(context));
@@ -345,6 +345,61 @@ void WinPortApp::MacOpenFiles(const wxArrayString &fileNames)
 		g_winport_frame->Raise();
 	}
 }
+
+// Files dragged from Finder onto the window, see far/src/macos/FinderIntegration.cpp
+struct MacDroppedFiles
+{
+	std::vector<std::string> paths;
+	int column, row;
+};
+
+static void MacDropFilesCallback(void *context)
+{
+	std::unique_ptr<MacDroppedFiles> dropped(static_cast<MacDroppedFiles *>(context));
+	typedef void (*Far2mMacDropFiles_t)(const char *const *paths, int count, int column, int row);
+	static Far2mMacDropFiles_t s_drop_files = (Far2mMacDropFiles_t)dlsym(RTLD_DEFAULT, "Far2mMacDropFiles");
+	if (!s_drop_files) {
+		fprintf(stderr, "MacDropFilesCallback: Far2mMacDropFiles not found\n");
+		return;
+	}
+	std::vector<const char *> paths;
+	for (const auto &path : dropped->paths) {
+		paths.emplace_back(path.c_str());
+	}
+	s_drop_files(paths.data(), (int)paths.size(), dropped->column, dropped->row);
+}
+
+class MacFileDropTarget : public wxFileDropTarget
+{
+	WinPortPanel *_panel;
+
+public:
+	MacFileDropTarget(WinPortPanel *panel) : _panel(panel) {}
+
+	virtual wxDragResult OnDragOver(wxCoord x, wxCoord y, wxDragResult def) override
+	{
+		if (_panel->IsMacDraggingOut()) {
+			_panel->OnMacOwnDragOver(x, y);
+		}
+		return def;
+	}
+
+	virtual void OnLeave() override
+	{
+		if (_panel->IsMacDraggingOut()) {
+			_panel->OnMacOwnDragLeave();
+		}
+	}
+
+	virtual bool OnDropFiles(wxCoord x, wxCoord y, const wxArrayString &filenames) override
+	{
+		if (_panel->IsMacDraggingOut()) {
+			_panel->OnMacOwnDrop(x, y);
+			return true;
+		}
+		return _panel->OnMacDropFiles(x, y, filenames);
+	}
+};
 #endif
 
 ////////////////////////////////////////// frame
@@ -655,6 +710,9 @@ WinPortPanel::WinPortPanel(WinPortFrame *frame, const wxPoint& pos, const wxSize
 	_periodic_timer->Start(g_TIMER_PERIOD);
 	OnConsoleOutputTitleChanged();
 	_resize_pending = RP_INSTANT;
+#ifdef __APPLE__
+	SetDropTarget(new MacFileDropTarget(this));
+#endif
 }
 
 WinPortPanel::~WinPortPanel()
@@ -706,6 +764,31 @@ void WinPortPanel::OnInitialized( wxCommandEvent& event )
 		tmp->Start(this);
 	}
 }
+
+#ifdef __APPLE__
+bool WinPortPanel::OnMacDropFiles(wxCoord x, wxCoord y, const wxArrayString &filenames)
+{
+	if (filenames.empty() || !_app_entry_started) {
+		return false;
+	}
+	// same cell mapping as mouse events
+	std::unique_ptr<MacDroppedFiles> dropped(new MacDroppedFiles);
+	dropped->column = std::max(0, (int)x) / std::max(1u, _paint_context.FontWidth());
+	dropped->row = std::max(0, (int)y) / std::max(1u, _paint_context.FontHeight());
+	for (const auto &name : filenames) {
+		dropped->paths.emplace_back(name.utf8_str());
+	}
+	fprintf(stderr, "OnMacDropFiles: %u file(s) at cell %d.%d\n",
+		(unsigned)dropped->paths.size(), dropped->column, dropped->row);
+
+	INPUT_RECORD ir{CALLBACK_EVENT};
+	ir.Event.CallbackEvent.Function = MacDropFilesCallback;
+	ir.Event.CallbackEvent.Context = dropped.release();
+	wxConsoleInputShim::Enqueue(&ir, 1);
+	_frame->Raise();
+	return true;
+}
+#endif
 
 bool WinPortPanel::OnConsoleSetFKeyTitles(const char **titles)
 {
@@ -1802,6 +1885,16 @@ void WinPortPanel::OnMouse( wxMouseEvent &event )
 
 	COORD pos_char = TranslateMousePosition( event );
 
+#ifdef __APPLE__
+	if (event.LeftDown()) {
+		_mac_press_cell = pos_char;
+		_mac_drag_out_done = false;
+	}
+	if (event.Dragging() && event.LeftIsDown() && !_mac_drag_out_done && MacTryDragOut(event)) {
+		return;
+	}
+#endif
+
 	DWORD mode = 0;
 	if (!WINPORT(GetConsoleMode)(NULL, &mode))
 		mode = 0;
@@ -1820,6 +1913,107 @@ void WinPortPanel::OnMouse( wxMouseEvent &event )
 	else if (mode&ENABLE_MOUSE_INPUT)
 		OnMouseNormal( event, pos_char );
 }
+
+#ifdef __APPLE__
+// far's own panel drag (left button held on a file) continued out of the window:
+// hand the files far published for this press (far/src/macos/FinderIntegration.cpp)
+// to a native drag, so they can be dropped on Finder or any other app.
+bool WinPortPanel::MacTryDragOut(wxMouseEvent &event)
+{
+	const wxPoint pt = event.GetPosition();
+	const wxSize sz = GetClientSize();
+	if (pt.x >= 0 && pt.y >= 0 && pt.x < sz.GetWidth() && pt.y < sz.GetHeight()) {
+		return false;
+	}
+
+	typedef char *(*Far2mMacGetDragFiles_t)(int x, int y);
+	static Far2mMacGetDragFiles_t s_get_drag_files = (Far2mMacGetDragFiles_t)dlsym(RTLD_DEFAULT, "Far2mMacGetDragFiles");
+	char *list = s_get_drag_files ? s_get_drag_files(_mac_press_cell.X, _mac_press_cell.Y) : nullptr;
+	if (!list) {
+		return false; // not a press on a file, or far hasn't handled the press yet
+	}
+
+	wxFileDataObject data;
+	size_t count = 0;
+	for (const char *p = list; *p; p+= strlen(p) + 1, ++count) {
+		data.AddFile(wxString::FromUTF8(p));
+	}
+	free(list);
+
+	_mac_drag_out_done = true;
+	_mac_dragging_out = true;
+	_mac_own_drop_done = false;
+	_mac_own_drag_cell = COORD{-1, -1};
+	// Out of the window: far's "Copy <file>" hint goes away (far removes it
+	// and redraws the panel when its drag comes back to the press cell)
+	MacSendMouse(_mac_press_cell, true);
+
+	wxDropSource source(data, this);
+	const wxDragResult result = source.DoDragDrop(wxDrag_AllowMove);
+	_mac_dragging_out = false;
+	fprintf(stderr, "MacTryDragOut: %u file(s), result=%d, own_drop=%d\n",
+		(unsigned)count, (int)result, (int)_mac_own_drop_done);
+
+	if (!_mac_own_drop_done) {
+		// Dropped elsewhere or cancelled; the drag session ate the button release:
+		// end far's own drag at the press cell, so it copies nothing.
+		MacSendMouse(_mac_press_cell, true);
+		_mouse_state&= ~FROM_LEFT_1ST_BUTTON_PRESSED;
+		MacSendMouse(_mac_press_cell, false);
+	}
+	return true;
+}
+
+COORD WinPortPanel::MacCellFromPoint(wxCoord x, wxCoord y)
+{
+	unsigned int width = 80, height = 25;
+	g_winport_con_out->GetSize(width, height);
+	COORD out;
+	out.X = (SHORT)std::min((unsigned)std::max(0, (int)x) / std::max(1u, _paint_context.FontWidth()), width - 1);
+	out.Y = (SHORT)std::min((unsigned)std::max(0, (int)y) / std::max(1u, _paint_context.FontHeight()), height - 1);
+	return out;
+}
+
+// A mouse move (left_held) or a left button release at cell, as far sees mouse input
+void WinPortPanel::MacSendMouse(COORD cell, bool left_held)
+{
+	INPUT_RECORD ir{MOUSE_EVENT};
+	if (left_held) {
+		ir.Event.MouseEvent.dwEventFlags = MOUSE_MOVED;
+		ir.Event.MouseEvent.dwButtonState = _mouse_state | FROM_LEFT_1ST_BUTTON_PRESSED;
+	} else {
+		ir.Event.MouseEvent.dwButtonState = _mouse_state & ~FROM_LEFT_1ST_BUTTON_PRESSED;
+	}
+	ir.Event.MouseEvent.dwMousePosition = cell;
+	wxConsoleInputShim::Enqueue(&ir, 1);
+}
+
+// Our own drag back over the window: far's drag continues, its hint follows the pointer
+void WinPortPanel::OnMacOwnDragOver(wxCoord x, wxCoord y)
+{
+	const COORD cell = MacCellFromPoint(x, y);
+	if (cell.X != _mac_own_drag_cell.X || cell.Y != _mac_own_drag_cell.Y) {
+		_mac_own_drag_cell = cell;
+		MacSendMouse(cell, true);
+	}
+}
+
+void WinPortPanel::OnMacOwnDragLeave()
+{
+	_mac_own_drag_cell = COORD{-1, -1};
+	MacSendMouse(_mac_press_cell, true);
+}
+
+// Our own drag dropped back on the window: far finishes its drag there (copy to the other panel etc.)
+void WinPortPanel::OnMacOwnDrop(wxCoord x, wxCoord y)
+{
+	const COORD cell = MacCellFromPoint(x, y);
+	_mac_own_drop_done = true;
+	MacSendMouse(cell, true);
+	_mouse_state&= ~FROM_LEFT_1ST_BUTTON_PRESSED;
+	MacSendMouse(cell, false);
+}
+#endif
 
 void WinPortPanel::OnMouseNormal( wxMouseEvent &event, COORD pos_char)
 {
