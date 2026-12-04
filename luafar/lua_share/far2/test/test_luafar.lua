@@ -1184,7 +1184,7 @@ function LF.test_Guids()
   test_one_guid( "AskInsertMenuOrCommandId", nil, "F2 Ins", 2)
   test_one_guid( "ChangeDiskMenuId",         nil, "AltF1")
   test_one_guid( "ChangeDiskMenuId",         nil, "AltF2")
-  test_one_guid( "CodePagesMenuId",          nil, "F9 Home 3*Right Enter End 4*Up Enter")
+  test_one_guid( "CodePagesMenuId",          nil, "F9 Home 3*Right Enter End 3*Up Enter") -- far2mac: Notifications moved up
 
   local fname, linkname = "file-1", "link-1"
   os.execute("mkdir "..TmpDir)
