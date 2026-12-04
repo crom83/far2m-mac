@@ -24,6 +24,7 @@ on it.
 #include "FinderIntegration.hpp"
 #include "FinderActions.hpp"
 #include "FinderTags.hpp"
+#include "SpotlightQuery.hpp"
 #include "filepanels.hpp"
 #include "dialog.hpp"
 #include "DialogBuilder.hpp"
@@ -35,6 +36,7 @@ on it.
 #include "macro.hpp"
 #include "panel.hpp"
 #include "pathmix.hpp"
+#include "strmix.hpp"
 
 #include <WideMB.h>
 #include <sys/stat.h>
@@ -266,42 +268,12 @@ static bool ShowTagsMenu(const std::vector<std::string> &files)
 	return true;
 }
 
-// Single-quoted for sh
-static std::wstring ShellQuote(const std::wstring &s)
-{
-	std::wstring out = L"'";
-	for (wchar_t c : s) {
-		if (c == L'\'') {
-			out+= L"'\\''";
-		} else {
-			out+= c;
-		}
-	}
-	out+= L'\'';
-	return out;
-}
-
-// For a Spotlight query string: "..." with \ and " escaped
-static std::wstring QueryQuote(const std::wstring &s)
-{
-	std::wstring out = L"\"";
-	for (wchar_t c : s) {
-		if (c == L'"' || c == L'\\') {
-			out+= L'\\';
-		}
-		out+= c;
-	}
-	out+= L'"';
-	return out;
-}
-
 // Finder tools > Find with Spotlight: mdfind's results in a temporary panel
 // (TmpPanel's "tmp: <command")
 static void SpotlightSearch(const FARString &folder)
 {
-	enum { BY_NAME, BY_CONTENT, BY_TAG };
 	static FARString s_text;
-	static int s_mode = BY_NAME, s_tag = 0, s_here = TRUE;
+	static int s_mode = MAC_SPOTLIGHT_BY_NAME, s_tag = 0, s_here = TRUE;
 	static const int order[] = {6, 7, 5, 2, 4, 3, 1}; // tag colors in Finder's order
 	const auto names = MacFinderTagColorNames();
 
@@ -319,36 +291,25 @@ static void SpotlightSearch(const FARString &folder)
 	for (size_t i = 0; i < ARRAYSIZE(order); ++i) {
 		TagBox->ListItems->Items[i].Text = names[order[i]].c_str();
 	}
-	Builder.AddCheckbox(Msg::SpotlightHere, &s_here);
+	// "Only in folder ~/Documents/Insta360": which folder, so a file one level up is not
+	// a surprise
+	auto HereBox = Builder.AddCheckbox(Msg::SpotlightHere, &s_here);
+	FARString here_folder = folder;
+	TruncPathStr(here_folder, 40);
+	HereBox->strData = FARString(Msg::SpotlightHere) + L" " + here_folder;
+	HereBox->X2 = HereBox->X1 + (int)HereBox->strData.GetLength() + 4;
 	Builder.AddOKCancel();
 	if (!Builder.ShowDialog()) {
 		return;
 	}
 
-	std::wstring text = s_text.CPtr();
-	while (!text.empty() && text.back() == L' ') {
-		text.pop_back();
-	}
-	std::wstring cmd = L"tmp:+replace <mdfind";
-	if (s_here) {
-		cmd+= L" -onlyin ";
-		cmd+= ShellQuote(folder.CPtr());
-	}
-	if (s_mode == BY_TAG) {
-		const int color = order[(s_tag >= 0 && s_tag < (int)ARRAYSIZE(order)) ? s_tag : 0];
-		std::wstring query = L"kMDItemUserTags == " + QueryQuote(names[color]);
-		if (!text.empty()) {
-			query+= L" && kMDItemFSName == " + QueryQuote(L"*" + text + L"*") + L"cd";
-		}
-		cmd+= L" " + ShellQuote(query);
-	} else if (text.empty()) {
+	const int color = order[(s_tag >= 0 && s_tag < (int)ARRAYSIZE(order)) ? s_tag : 0];
+	const std::wstring mdfind = MacSpotlightCommand((MacSpotlightMode)s_mode, s_text.CPtr(),
+		names[color], s_here ? std::wstring(folder.CPtr()) : std::wstring());
+	if (mdfind.empty()) {
 		return;
-	} else if (s_mode == BY_NAME) {
-		cmd+= L" -name " + ShellQuote(text);
-	} else {
-		cmd+= L" " + ShellQuote(text);
 	}
-	cmd+= L" 2>/dev/null"; // mdfind logs its query parser to stderr
+	const std::wstring cmd = L"tmp:+replace <" + mdfind;
 	CtrlObject->Plugins.ProcessCommandLine(cmd.c_str());
 }
 

@@ -13156,15 +13156,15 @@ SpotlightByTag
 "па &метцы:"
 
 SpotlightHere
-"Только в &текущей папке"
-"Only in the current &folder"
-"Jen v aktuální &složce"
-"Nur im aktuellen &Ordner"
-"Csak az aktuális &mappában"
-"Tylko w bieżącym &folderze"
-"Solo en la carpeta &actual"
-"Лише в поточній &теці"
-"Толькі ў бягучай &тэчцы"
+"Только в &папке"
+"Only in &folder"
+"Jen ve &složce"
+"Nur im &Ordner"
+"Csak a &mappában:"
+"Tylko w &folderze"
+"Solo en la c&arpeta"
+"Лише в &теці"
+"Толькі ў &тэчцы"
 
 MenuSelectGroup
 "Пометить &группу       Gray +"
