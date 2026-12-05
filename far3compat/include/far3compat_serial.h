@@ -122,6 +122,11 @@ struct Serial : Object
 	int fd = -1;
 	DCB dcb{};
 	COMMTIMEOUTS timeouts{};
+	// USB CDC devices answer the DTR that open() raises only after a while
+	// (a Flipper prints its CLI banner ~160 ms later). Windows code reads with
+	// short timeouts right after CreateFile: until this moment, a read that
+	// got nothing yet waits for the device.
+	std::chrono::steady_clock::time_point settle{};
 
 	~Serial() override { if (fd != -1) close(fd); }
 	DWORD Wait(DWORD) override { return WAIT_FAILED; }
@@ -190,6 +195,12 @@ struct Serial : Object
 				if (left <= 0 && done)
 					break;
 				wait_ms = (int)std::max<long long>(left, 0);
+			}
+			if (!done && wait_ms != -1) {
+				const long long settle_left = std::chrono::duration_cast<std::chrono::milliseconds>(
+					settle - std::chrono::steady_clock::now()).count();
+				if (settle_left > wait_ms)
+					wait_ms = (int)settle_left;
 			}
 			struct pollfd pfd = {fd, POLLIN, 0};
 			const int pr = poll(&pfd, 1, wait_ms);
@@ -266,6 +277,7 @@ inline HANDLE F3C_CreateFile(const wchar_t *name, DWORD access, DWORD share, con
 		ioctl(fd, TIOCEXCL); // exclusive, as a COM port is on Windows
 		auto *s = new far3compat_win32::Serial;
 		s->fd = fd;
+		s->settle = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
 		s->dcb.DCBlength = sizeof(DCB);
 		s->dcb.BaudRate = CBR_115200;
 		s->dcb.ByteSize = 8;
