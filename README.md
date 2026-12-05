@@ -28,6 +28,9 @@
 >   them as a colored mark before the name, live as they change in Finder.
 > - **Find with Spotlight** (Finder tools): by file name, by name and contents or by Finder tag,
 >   in the panel's folder or on the whole Mac; instant, results in a temporary panel.
+> - **Copy (F5) the way Finder does it**: keeps Finder tags, comments and other extended
+>   attributes, and makes an instant APFS clone on the same volume (on by default in a new
+>   profile; the F5 dialog checkboxes turn them on in an existing one).
 > - **Delete to Trash** the way Finder does it: fast, and Finder's Put Back works.
 > - **Progress on the Dock icon** while copying, moving or deleting, and macOS notifications when a
 >   long operation or command ends in the background (Options > Notifications settings).
