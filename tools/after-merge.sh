@@ -7,8 +7,10 @@
 #   (master, dev and the current branch stay);
 # - deletes branches on origin that are merged into master but still there;
 # - fast-forwards local master to origin/master;
-# - merges origin/master into dev and pushes dev (dev is merge-only: never
-#   rebased or force-pushed).
+# - fast-forwards local dev to origin/dev (dev is also pushed from other
+#   places), merges origin/master into it and pushes dev (dev is merge-only:
+#   never rebased or force-pushed; if local dev has commits origin/dev lacks
+#   and origin/dev moved on too, the script stops before touching dev).
 #
 # Unmerged branches are never touched. -n shows what would be done.
 set -euo pipefail
@@ -44,6 +46,20 @@ else
 fi
 
 echo "== dev"
+# dev is also pushed from elsewhere (other clones, temporary worktrees):
+# catch up with origin/dev first, or the push below is rejected
+if git show-ref -q --verify refs/heads/dev && git show-ref -q --verify refs/remotes/origin/dev \
+		&& [ -n "$(git rev-list -1 dev..origin/dev)" ]; then
+	if ! git merge-base --is-ancestor dev origin/dev; then
+		echo "local dev and origin/dev have both moved on: merge origin/dev into dev by hand, then rerun" >&2
+		exit 1
+	fi
+	if [ "$current" = dev ]; then
+		$dry git merge --ff-only origin/dev
+	else
+		$dry git fetch . origin/dev:dev
+	fi
+fi
 if git show-ref -q --verify refs/heads/dev && [ -n "$(git rev-list -1 dev..origin/master)" ]; then
 	if [ "$current" = dev ]; then
 		$dry git merge --no-edit origin/master
