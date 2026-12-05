@@ -328,6 +328,13 @@ public:
 	void ProcessHostFile();
 	bool GetPluginInfo(PluginInfo *PInfo);
 	void UpdateViewPanel() override;
+#ifdef __APPLE__
+	// Path of the current file for macOS Quick Look, or empty string. On a
+	// plugin panel without real names the file is copied into a temporary
+	// folder first, as for Ctrl+Q; QuickLookCleanup removes that copy.
+	std::string QuickLookFile();
+	static void QuickLookCleanup();
+#endif
 	void CompareDir() override;
 	void ClearSelection() override;
 	void SaveSelection() override;

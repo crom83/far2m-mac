@@ -22,7 +22,8 @@
 >   names, so Finder can paste them; Cmd+V / Cmd+Option+V pastes files copied in Finder into the
 >   panel (copy / move), once turned on in Options > Panel settings.
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
->   follows the panel cursor, like in Finder.
+>   follows the panel cursor, like in Finder. On plugin panels (NetRocks, archives) the file is
+>   fetched into a temporary folder first, as for Ctrl+Q.
 > - **Finder tools** in the Files menu (F9): Show in Finder, Get Info and Send via AirDrop for the
 >   selected files, Open in Terminal for the panel's folder; **Finder tags**: set them there, see
 >   them as a colored mark before the name, live as they change in Finder.

@@ -347,25 +347,19 @@ int64_t FilePanels::VMProcess(int OpCode,void *vParam,int64_t iParam)
 // Full path of active panel's current file suitable for Quick Look, or empty string
 std::string FilePanels::QuickLookPath()
 {
-	if (!ActivePanel || !ActivePanel->IsVisible() || ActivePanel->GetType() != FILE_PANEL
-			|| ActivePanel->GetMode() != NORMAL_PANEL)
+	if (!ActivePanel || !ActivePanel->IsVisible() || ActivePanel->GetType() != FILE_PANEL)
 		return std::string();
 
-	FARString strName;
-	if (!ActivePanel->GetCurName(strName) || strName.IsEmpty() || TestParentFolderName(strName))
-		return std::string();
-
-	FARString strPath;
-	ActivePanel->GetCurDir(strPath);
-	AddEndSlash(strPath);
-	strPath+= strName;
-	return strPath.GetMB();
+	// on plugin panels (NetRocks, archives) the file is fetched into a temp folder
+	return static_cast<FileList *>(ActivePanel)->QuickLookFile();
 }
 
 void FilePanels::QuickLookFollow()
 {
 	if (QuickLook::IsActive())
 		QuickLook::Follow(QuickLookPath());
+	else
+		FileList::QuickLookCleanup(); // closed by itself (e.g. its window's close button)
 }
 #endif
 
@@ -377,14 +371,20 @@ int FilePanels::ProcessKey(FarKey Key)
 #ifdef __APPLE__
 	// Space with empty command line toggles macOS Quick Look for the current file
 	if (Key == KEY_SPACE && ActivePanel->IsVisible() && ActivePanel->GetType() == FILE_PANEL
-			&& ActivePanel->GetMode() == NORMAL_PANEL && CtrlObject->CmdLine->GetLength() == 0) {
-		QuickLook::Toggle(QuickLookPath());
+			&& CtrlObject->CmdLine->GetLength() == 0) {
+		if (QuickLook::IsActive()) {
+			QuickLook::Close();
+			FileList::QuickLookCleanup();
+		} else {
+			QuickLook::Toggle(QuickLookPath());
+		}
 		return TRUE;
 	}
 
 	// Esc closes Quick Look if it's open, like in Finder
 	if (Key == KEY_ESC && QuickLook::IsActive()) {
 		QuickLook::Close();
+		FileList::QuickLookCleanup();
 		return TRUE;
 	}
 
