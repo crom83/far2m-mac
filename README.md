@@ -42,6 +42,14 @@
 >   `plugins/luafar2m/CMakeLists.txt`. Disable with `-DLUAFAR2M=no`, single plugins with e.g.
 >   `-DPOLYGON=no`. Polygon needs `brew install sqlite`. To update from upstream:
 >   `git subtree pull --prefix=luafar2m https://github.com/shmuz/luafar2m.git main --squash`.
+> - **FAR Manager 3 plugins**: plugins written for the FAR3 API on Windows build from their own
+>   sources and run in far2mac through the `far3compat` adapter, which also covers the Win32/ATL
+>   bits such plugins use (threads, COM ports, `CString`...). A plugin builds on its own
+>   (`cmake -S far2mac -B build`, fetching the adapter) or with far2mac
+>   (`-DFAR3_PLUGINS=<plugin dirs>`), into the personal plugins folder
+>   `~/Library/Application Support/far2mac/Plugins`. Ported so far:
+>   [farflipper](https://github.com/crom83/farflipper/tree/macos) (Flipper Zero file manager).
+>   See [far3compat/README.md](far3compat/README.md).
 >
 > Notes:
 > - Settings, history and macros live in `~/.config/far2mac`, apart from an original far2m on the
