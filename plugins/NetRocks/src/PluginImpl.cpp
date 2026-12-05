@@ -324,7 +324,21 @@ int PluginImpl::SetDirectoryInternal(const wchar_t *Dir, int OpMode)
 			return FALSE;
 		}
 
+#ifdef __APPLE__
+		// A connection opened by URL rather than by site (e.g. a server entered
+		// from the SMB network listing) shows its path as "smb:server/dir", and
+		// that is what bookmarks keep: take it as URL, not as a site name.
+		bool is_url = false;
 		if (dir_mb[0] != '<') {
+			const size_t colon = dir_mb.find(':');
+			const size_t slash = dir_mb.find('/');
+			is_url = colon != std::string::npos && colon > 0 && (slash == std::string::npos || colon < slash)
+				&& ProtocolInfoLookup(dir_mb.substr(0, colon).c_str()) != nullptr;
+		}
+		if (dir_mb[0] != '<' && !is_url) {
+#else
+		if (dir_mb[0] != '<') {
+#endif
 			size_t p = dir_mb.find('/');
 			if (p != std::string::npos) {
 				dir_mb.insert(p, 1, '>');
