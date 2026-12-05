@@ -21,6 +21,10 @@
 #include "PooledStrings.h"
 
 #include "UI/Activities/InteractiveLogin.h"
+#ifdef __APPLE__
+# include <strings.h>
+# include "Keychain.h"
+#endif
 #include "UI/Activities/ConfirmNewServerIdentity.h"
 
 ////////////////////////////////////////////
@@ -332,16 +336,34 @@ void HostRemote::ReInitialize()
 	}
 
 	std::unique_lock<std::mutex> locker(_mutex);
+#ifdef __APPLE__
+	// SMB passwords live in the keychain, shared with Finder
+	const bool use_keychain = strcasecmp(_identity.protocol.c_str(), "smb") == 0;
+	bool keychain_tried = false, save_to_keychain = true, entered_password = false;
+#endif
 	for (unsigned int auth_failures = 0;;) {
 //		fprintf(stderr, "login_mode=%d retry=%d\n", login_mode, retry);
 		if (_login_mode == 1) {
 			std::string tmp_username = _identity.username, tmp_password = _password;
 			locker.unlock();
+#ifdef __APPLE__
+			bool from_keychain = false;
+			if (use_keychain && !keychain_tried) {
+				keychain_tried = true;
+				from_keychain = KeychainFindSMBPassword(_identity.host, tmp_username, tmp_password);
+			}
+			if (!from_keychain && !InteractiveLogin(SiteName(), auth_failures, tmp_username, tmp_password,
+					use_keychain ? &save_to_keychain : nullptr)) {
+#else
 			if (!InteractiveLogin(SiteName(), auth_failures, tmp_username, tmp_password)) {
+#endif
 				SendString(std::string());
 				OnBroken();
 				throw AbortError();
 			}
+#ifdef __APPLE__
+			entered_password = !from_keychain;
+#endif
 			locker.lock();
 			_identity.username = tmp_username;
 			_password = tmp_password;
@@ -363,6 +385,11 @@ void HostRemote::ReInitialize()
 		locker.lock();
 
 		if (status == IPC_PI_OK) {
+#ifdef __APPLE__
+			if (_login_mode == 1 && entered_password && save_to_keychain) {
+				KeychainSaveSMBPassword(_identity.host, _identity.username, _password);
+			}
+#endif
 			if (_login_mode == 1) {
 				// on next reinitialization try to autouse same password that now succeeded
 				_login_mode = 2;
