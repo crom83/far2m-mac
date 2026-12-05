@@ -279,7 +279,10 @@ F3C_EXPORT void WINAPI GetOpenPluginInfoW(HANDLE hPanel, f2::OpenPluginInfo *Inf
 	if (!(oi.Flags & ::OPIF_DISABLESORTGROUPS))   o.Flags |= f2::OPIF_USESORTGROUPS;
 	if (!(oi.Flags & ::OPIF_DISABLEHIGHLIGHTING)) o.Flags |= f2::OPIF_USEHIGHLIGHTING;
 	o.HostFile = st->Pool.Add(oi.HostFile);
-	o.CurDir = st->Pool.Add(oi.CurDir);
+	// FAR3 closes a plugin panel on ".." when CurDir is empty or a lone
+	// separator; far2m only when it is empty, so report the root as empty
+	const bool rootDir = oi.CurDir && (oi.CurDir[0] == L'/' || oi.CurDir[0] == L'\\') && !oi.CurDir[1];
+	o.CurDir = st->Pool.Add(rootDir ? L"" : oi.CurDir);
 	o.Format = st->Pool.Add(oi.Format);
 	o.PanelTitle = st->Pool.Add(oi.PanelTitle);
 	o.DescrFiles = oi.DescrFiles;
