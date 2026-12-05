@@ -2,6 +2,7 @@
 #include <mutex>
 #include <wchar.h>
 #include <limits.h>
+#include <strings.h>
 #include "Globals.h"
 #include <utils.h>
 #include "SitesConfig.h"
@@ -368,6 +369,13 @@ int PluginImpl::SetDirectoryInternal(const wchar_t *Dir, int OpMode)
 	}
 
 
+#ifdef __APPLE__
+	const int smb_server_entered = EnterSMBNetworkServer(Dir, OpMode);
+	if (smb_server_entered >= 0) {
+		return smb_server_entered;
+	}
+#endif
+
 	std::vector<std::string> components;
 	StrExplode(components, Wide2MB(Dir), "/");
 
@@ -401,6 +409,58 @@ int PluginImpl::SetDirectoryInternal(const wchar_t *Dir, int OpMode)
 	_location.path = saved_path;
 	return FALSE;
 }
+
+#ifdef __APPLE__
+// SMB site with no host lists the servers of the network. Entering one of them
+// opens a connection of its own to smb://server: libsmbclient needs the login
+// of that server, and only a new connection makes NetRocks ask for it - the way
+// Finder does. If the connection fails or login is cancelled, nothing changes.
+// Returns -1 if Dir is not such a server, else SetDirectory's result.
+int PluginImpl::EnterSMBNetworkServer(const wchar_t *Dir, int OpMode)
+{
+	IHost::Identity identity;
+	_remote->GetIdentity(identity);
+	if (strcasecmp(identity.protocol.c_str(), "smb") != 0 || !identity.host.empty()
+	 || !_location.path.components.empty()) {
+		return -1;
+	}
+
+	std::string server = Wide2MB(Dir);
+	while (!server.empty() && server.back() == '/') {
+		server.pop_back();
+	}
+	if (server.empty() || server == "." || server == ".." || server[0] == '~'
+	 || server.find_first_of("/@:") != std::string::npos) {
+		return -1;
+	}
+
+	std::string url = "smb://";
+	if (!identity.username.empty()) {
+		url+= identity.username;
+		url+= '@';
+	}
+	url+= server;
+
+	Location new_location;
+	if (!new_location.FromString(StrWide2MB(_standalone_config), url)) {
+		NR_ERR("can't parse '%s'", url.c_str());
+		return FALSE;
+	}
+
+	std::shared_ptr<IHost> new_remote = OpConnect(0, StrWide2MB(_standalone_config), new_location).Do();
+	if (!new_remote) {
+		NR_ERR("connect to '%s' failed", url.c_str());
+		return FALSE; // stay in the network listing
+	}
+
+	DismissRemoteHost();
+	_location = new_location;
+	_remote = new_remote;
+	_wea_state = std::make_shared<WhatOnErrorState>();
+	ValidateLocationDirectory(OpMode);
+	return TRUE;
+}
+#endif
 
 bool PluginImpl::ValidateLocationDirectory(int OpMode)
 {

@@ -61,6 +61,9 @@ class PluginImpl
 	std::string CurrentConnectionPoolId();
 
 	bool ValidateLocationDirectory(int OpMode);
+#ifdef __APPLE__
+	int EnterSMBNetworkServer(const wchar_t *Dir, int OpMode);
+#endif
 
 public:
 	PluginImpl(const wchar_t *path = nullptr, bool path_is_standalone_config = false, int OpMode = 0);

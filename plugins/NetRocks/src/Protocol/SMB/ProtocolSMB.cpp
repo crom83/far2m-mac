@@ -89,6 +89,22 @@ ProtocolSMB::ProtocolSMB(const std::string &host, unsigned int port,
 	}
 
 	//TODO: smb_workgroup = ;
+
+#ifdef __APPLE__
+	// libsmbclient logs in lazily, so a wrong or missing password surfaced only
+	// later as a failed directory listing. Probe the server now: an auth error
+	// here makes NetRocks ask for login and password, as Finder does.
+	if (!_host.empty()) {
+		const std::string &root = RootedPath(std::string());
+		const int dir = smbc_opendir(root.c_str());
+		if (dir >= 0) {
+			smbc_closedir(dir);
+		} else if (errno == EACCES || errno == EPERM) {
+			NR_ERR("smbc_opendir('%s') denied, %d: %s", root.c_str(), errno, strerror(errno));
+			throw ProtocolAuthFailedError();
+		}
+	}
+#endif
 }
 
 ProtocolSMB::~ProtocolSMB()
