@@ -4,6 +4,9 @@
 #include <far3compat_format.h>
 #include <sys/stat.h>
 #include <set>
+#include <atomic>
+#include <chrono>
+#include <thread>
 
 namespace f3c {
 
@@ -659,3 +662,35 @@ void FillPSI(::PluginStartupInfo &p, ::FarStandardFunctions &fsf)
 }
 
 } // namespace f3c
+
+// Runs the calls other threads of the plugin wait to have run on far2m's
+// main thread (Message, AdvControl... from a worker). A no-op off the main
+// thread. far3compat_win32.h calls it while plugin code on the main thread
+// waits, as FAR3 on Windows has no such wait to deadlock on.
+extern "C" __attribute__((visibility("default"))) void far3compat_DispatchMainThreadCalls()
+{
+	auto fn = f3c::G().F2FSF.DispatchInterThreadCalls;
+	if (fn)
+		fn();
+}
+
+// Worker threads whose handle the plugin closed while they ran: the plugin
+// told them to stop and went on (farflipper's progress thread). The export
+// wrappers wait for them before returning to far2m, so their last progress
+// box is not drawn over the panels after the operation.
+static std::atomic<int> s_detached_workers{0};
+
+extern "C" __attribute__((visibility("default"))) void far3compat_WorkerDetached(int delta)
+{
+	s_detached_workers+= delta;
+}
+
+extern "C" __attribute__((visibility("default"))) void far3compat_WaitDetachedWorkers(unsigned ms)
+{
+	const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+	while (s_detached_workers > 0 && std::chrono::steady_clock::now() < until) {
+		far3compat_DispatchMainThreadCalls();
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+	}
+	far3compat_DispatchMainThreadCalls();
+}

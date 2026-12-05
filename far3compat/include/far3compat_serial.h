@@ -216,22 +216,36 @@ struct Serial : Object
 				if (settle_left > wait_ms)
 					wait_ms = (int)settle_left;
 			}
+			// poll in slices: a worker may wait for the main thread meanwhile
 			struct pollfd pfd = {fd, POLLIN, 0};
-			const int pr = poll(&pfd, 1, wait_ms);
+			int pr;
+			for (;;) {
+				const int slice = (wait_ms == -1 || wait_ms > 20) ? 20 : wait_ms;
+				pr = poll(&pfd, 1, slice);
+				if (pr != 0 || (wait_ms != -1 && (wait_ms-= slice) <= 0))
+					break;
+				DispatchMainThreadCalls();
+			}
 			if (pr < 0) {
 				if (errno == EINTR) continue;
 				break;
 			}
 			if (pr == 0)
 				break; // timeout
+			if ((pfd.revents & (POLLHUP | POLLERR | POLLNVAL)) && !(pfd.revents & POLLIN)) {
+				if (got) *got = done;
+				return FALSE; // device gone, as ReadFile fails on Windows
+			}
 			const ssize_t r = read(fd, (char *)buf + done, n - done);
 			if (r < 0) {
 				if (errno == EINTR || errno == EAGAIN) continue;
 				if (got) *got = done;
 				return FALSE;
 			}
-			if (r == 0)
-				break;
+			if (r == 0) { // readable but no data: hangup
+				if (got) *got = done;
+				return FALSE;
+			}
 			done+= (DWORD)r;
 		}
 		if (got) *got = done;

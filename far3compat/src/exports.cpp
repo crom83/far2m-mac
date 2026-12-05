@@ -111,6 +111,13 @@ static DWORD KeyBarKey(WORD vk, DWORD cks, int &row)
 // ---- plugin identity ----------------------------------------------------------
 
 #ifdef F3C_HAVE_GetGlobalInfoW
+extern "C" void far3compat_WaitDetachedWorkers(unsigned ms);
+// see far3compat_WaitDetachedWorkers
+struct WorkersGuard
+{
+	~WorkersGuard() { far3compat_WaitDetachedWorkers(1000); }
+};
+
 F3C_EXPORT void WINAPI GetGlobalInfoW(f2::GlobalInfo *Info)
 {
 	::GlobalInfo gi{};
@@ -172,6 +179,7 @@ F3C_EXPORT void WINAPI GetPluginInfoW(f2::PluginInfo *Info)
 #ifdef F3C_HAVE_OpenW
 F3C_EXPORT HANDLE WINAPI OpenPluginW(int OpenFrom, INT_PTR Item)
 {
+	WorkersGuard workers_guard;
 	::OpenInfo oi{};
 	oi.StructSize = sizeof(oi);
 	oi.OpenFrom = (OPENFROM)MapEnum2to3(OPEN_tbl, OpenFrom, OpenFrom);
@@ -237,6 +245,7 @@ F3C_EXPORT void WINAPI ExitFARW(void)
 #ifdef F3C_HAVE_ConfigureW
 F3C_EXPORT int WINAPI ConfigureV3W(const f2::ConfigureInfo *Info)
 {
+	WorkersGuard workers_guard;
 	::ConfigureInfo ci{};
 	ci.StructSize = sizeof(ci);
 	ci.Guid = Info ? Info->Guid : nullptr;
@@ -370,6 +379,7 @@ F3C_EXPORT void WINAPI FreeFindDataW(HANDLE hPanel, f2::PluginPanelItem *PanelIt
 #ifdef F3C_HAVE_SetDirectoryW
 F3C_EXPORT int WINAPI SetDirectoryW(HANDLE hPanel, const wchar_t *Dir, f2::OPERATION_MODES OpMode)
 {
+	WorkersGuard workers_guard;
 	::SetDirectoryInfo si{};
 	si.StructSize = sizeof(si);
 	si.hPanel = hPanel;
@@ -383,6 +393,7 @@ F3C_EXPORT int WINAPI SetDirectoryW(HANDLE hPanel, const wchar_t *Dir, f2::OPERA
 F3C_EXPORT int WINAPI GetFilesW(HANDLE hPanel, f2::PluginPanelItem *PanelItem, int ItemsNumber, int Move,
 	const wchar_t **DestPath, f2::OPERATION_MODES OpMode)
 {
+	WorkersGuard workers_guard;
 	F3Items items(PanelItem, ItemsNumber);
 	::GetFilesInfo gi{};
 	gi.StructSize = sizeof(gi);
@@ -403,6 +414,7 @@ F3C_EXPORT int WINAPI GetFilesW(HANDLE hPanel, f2::PluginPanelItem *PanelItem, i
 F3C_EXPORT int WINAPI PutFilesW(HANDLE hPanel, f2::PluginPanelItem *PanelItem, int ItemsNumber, int Move,
 	const wchar_t *SrcPath, f2::OPERATION_MODES OpMode)
 {
+	WorkersGuard workers_guard;
 	F3Items items(PanelItem, ItemsNumber);
 	::PutFilesInfo pi{};
 	pi.StructSize = sizeof(pi);
@@ -422,6 +434,7 @@ F3C_EXPORT int WINAPI PutFilesW(HANDLE hPanel, f2::PluginPanelItem *PanelItem, i
 F3C_EXPORT int WINAPI DeleteFilesW(HANDLE hPanel, f2::PluginPanelItem *PanelItem, int ItemsNumber,
 	f2::OPERATION_MODES OpMode)
 {
+	WorkersGuard workers_guard;
 	F3Items items(PanelItem, ItemsNumber);
 	::DeleteFilesInfo di{};
 	di.StructSize = sizeof(di);
@@ -436,6 +449,7 @@ F3C_EXPORT int WINAPI DeleteFilesW(HANDLE hPanel, f2::PluginPanelItem *PanelItem
 #ifdef F3C_HAVE_MakeDirectoryW
 F3C_EXPORT int WINAPI MakeDirectoryW(HANDLE hPanel, const wchar_t **Name, f2::OPERATION_MODES OpMode)
 {
+	WorkersGuard workers_guard;
 	::MakeDirectoryInfo mi{};
 	mi.StructSize = sizeof(mi);
 	mi.hPanel = hPanel;
@@ -451,6 +465,7 @@ F3C_EXPORT int WINAPI MakeDirectoryW(HANDLE hPanel, const wchar_t **Name, f2::OP
 F3C_EXPORT int WINAPI ProcessHostFileW(HANDLE hPanel, f2::PluginPanelItem *PanelItem, int ItemsNumber,
 	f2::OPERATION_MODES OpMode)
 {
+	WorkersGuard workers_guard;
 	F3Items items(PanelItem, ItemsNumber);
 	::ProcessHostFileInfo hi{};
 	hi.StructSize = sizeof(hi);
@@ -499,6 +514,7 @@ F3C_EXPORT int WINAPI CompareW(HANDLE hPanel, const f2::PluginPanelItem *Item1, 
 #ifdef F3C_HAVE_ProcessPanelInputW
 F3C_EXPORT int WINAPI ProcessKeyW(HANDLE hPanel, int Key, unsigned int ControlState)
 {
+	WorkersGuard workers_guard;
 	// FAR3 has no "preprocess" pass: answer only the real one.
 	if (Key & f2::PKF_PREPROCESS) return FALSE;
 

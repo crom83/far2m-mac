@@ -93,7 +93,34 @@ inline int lstrcmpiW(const wchar_t *a, const wchar_t *b) { return wcscasecmp(a, 
 inline BOOL AnsiToOem(const char *src, char *dst) { if (src != dst) strcpy(dst, src); return TRUE; }
 inline BOOL OemToAnsi(const char *src, char *dst) { if (src != dst) strcpy(dst, src); return TRUE; }
 
+// far3compat_core: run the main-thread calls workers wait for (weak: tools
+// built without far3compat_core still link)
+extern "C" void far3compat_DispatchMainThreadCalls() __attribute__((weak));
+extern "C" void far3compat_WorkerDetached(int delta) __attribute__((weak));
+
 namespace far3compat_win32 {
+
+// While the main thread waits, a worker of the plugin may be waiting for the
+// main thread too (its Message goes there in far2m). Wait in slices and run
+// those calls in between.
+inline void DispatchMainThreadCalls()
+{
+	if (far3compat_DispatchMainThreadCalls)
+		far3compat_DispatchMainThreadCalls();
+}
+
+template <class TryFn>
+inline bool WaitSliced(DWORD ms, TryFn try_fn)
+{
+	const auto start = std::chrono::steady_clock::now();
+	for (;;) {
+		if (try_fn(20))
+			return true;
+		DispatchMainThreadCalls();
+		if (ms != INFINITE && std::chrono::steady_clock::now() - start >= std::chrono::milliseconds(ms))
+			return try_fn(0);
+	}
+}
 
 struct Object
 {
@@ -129,11 +156,9 @@ struct Mutex : Object
 	std::recursive_timed_mutex m;
 	DWORD Wait(DWORD ms) override
 	{
-		if (ms == INFINITE) {
-			m.lock();
-			return WAIT_OBJECT_0;
-		}
-		return m.try_lock_for(std::chrono::milliseconds(ms)) ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
+		return WaitSliced(ms, [this](int slice) {
+			return m.try_lock_for(std::chrono::milliseconds(slice));
+		}) ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
 	}
 };
 
@@ -142,17 +167,16 @@ struct Thread : Object
 	std::mutex mtx;
 	std::condition_variable cv;
 	bool done = false;
+	bool detached = false; // handle closed while running: the thread deletes it
 	unsigned exit_code = 0;
 	std::thread th;
 
 	DWORD Wait(DWORD ms) override
 	{
-		std::unique_lock<std::mutex> lk(mtx);
-		if (ms == INFINITE) {
-			cv.wait(lk, [this] { return done; });
-			return WAIT_OBJECT_0;
-		}
-		return cv.wait_for(lk, std::chrono::milliseconds(ms), [this] { return done; }) ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
+		return WaitSliced(ms, [this](int slice) {
+			std::unique_lock<std::mutex> lk(mtx);
+			return cv.wait_for(lk, std::chrono::milliseconds(slice), [this] { return done; });
+		}) ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
 	}
 	~Thread() override
 	{
@@ -198,10 +222,19 @@ inline uintptr_t _beginthreadex(void *, unsigned, unsigned (WINAPI *proc)(void *
 	// while the thread runs: keep it alive until the thread ends
 	t->th = std::thread([t, proc, arg] {
 		const unsigned rc = proc(arg);
-		std::lock_guard<std::mutex> lk(t->mtx);
-		t->exit_code = rc;
-		t->done = true;
-		t->cv.notify_all();
+		bool detached;
+		{
+			std::lock_guard<std::mutex> lk(t->mtx);
+			t->exit_code = rc;
+			t->done = true;
+			detached = t->detached;
+			t->cv.notify_all();
+		}
+		if (detached) { // nobody else refers to it now
+			delete t;
+			if (far3compat_WorkerDetached)
+				far3compat_WorkerDetached(-1);
+		}
 	});
 	if (id)
 		*id = (unsigned)std::hash<std::thread::id>()(t->th.get_id());
@@ -222,6 +255,9 @@ inline BOOL F3C_CloseHandle(HANDLE h)
 			std::unique_lock<std::mutex> lk(t->mtx);
 			if (!t->done) {
 				// still running: the thread owns the object from now on
+				t->detached = true;
+				if (far3compat_WorkerDetached)
+					far3compat_WorkerDetached(1);
 				t->th.detach();
 				lk.unlock();
 				return TRUE;
