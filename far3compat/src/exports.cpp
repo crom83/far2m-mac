@@ -216,7 +216,11 @@ F3C_EXPORT HANDLE WINAPI OpenPluginW(int OpenFrom, INT_PTR Item)
 
 	HANDLE h = Far3_OpenW(&oi);
 	if (!h) return INVALID_HANDLE_VALUE;
-	if (h == PANEL_STOP) return F2_PANEL_STOP;
+	// FAR3's PANEL_STOP is INVALID_HANDLE_VALUE, which older FAR3 plugins
+	// return on failure. far2m understands PANEL_STOP only after Analyse and
+	// would make a panel of it anywhere else; elsewhere it means no panel.
+	if (h == PANEL_STOP)
+		return OpenFrom == f2::OPEN_ANALYSE ? F2_PANEL_STOP : INVALID_HANDLE_VALUE;
 	return h;
 }
 #endif
@@ -275,7 +279,10 @@ F3C_EXPORT void WINAPI GetOpenPluginInfoW(HANDLE hPanel, f2::OpenPluginInfo *Inf
 	if (!(oi.Flags & ::OPIF_DISABLESORTGROUPS))   o.Flags |= f2::OPIF_USESORTGROUPS;
 	if (!(oi.Flags & ::OPIF_DISABLEHIGHLIGHTING)) o.Flags |= f2::OPIF_USEHIGHLIGHTING;
 	o.HostFile = st->Pool.Add(oi.HostFile);
-	o.CurDir = st->Pool.Add(oi.CurDir);
+	// FAR3 closes a plugin panel on ".." when CurDir is empty or a lone
+	// separator; far2m only when it is empty, so report the root as empty
+	const bool rootDir = oi.CurDir && (oi.CurDir[0] == L'/' || oi.CurDir[0] == L'\\') && !oi.CurDir[1];
+	o.CurDir = st->Pool.Add(rootDir ? L"" : oi.CurDir);
 	o.Format = st->Pool.Add(oi.Format);
 	o.PanelTitle = st->Pool.Add(oi.PanelTitle);
 	o.DescrFiles = oi.DescrFiles;

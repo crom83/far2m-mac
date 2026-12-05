@@ -81,6 +81,10 @@ inline int lstrcmpiW(const wchar_t *a, const wchar_t *b) { return wcscasecmp(a, 
 #include <IntStrConv.h> // _wtoi, _wtoi64
 #define _ttoi _wtoi
 #define _ttoi64 _wtoi64
+inline long long _wtoll(const wchar_t *s) { return wcstoll(s, nullptr, 10); }
+#define _ttoll _wtoll
+
+inline void ZeroMemory(void *p, size_t n) { memset(p, 0, n); }
 #define _tcslen wcslen
 #define _tcscpy wcscpy
 #define _tcscmp wcscmp
@@ -311,6 +315,11 @@ inline bool operator!=(const GUID &a, const GUID &b) { return !(a == b); }
 #define IsEqualGUID(a, b) ((a) == (b))
 #endif
 
+#ifndef ERROR_DEV_NOT_EXIST
+#define ERROR_DEV_NOT_EXIST 55L
+#endif
+
 #include "far3compat_serial.h"
+#include "far3compat_winsock.h"
 
 inline HANDLE GetStdHandle(DWORD) { return NULL; } // WinPort console calls ignore the handle
