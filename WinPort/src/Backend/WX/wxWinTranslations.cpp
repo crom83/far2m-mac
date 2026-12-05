@@ -546,6 +546,16 @@ static int X11KeyCodeLookup(wxUint32 keyflags)
 }
 
 #endif
+#ifdef __WXOSX__
+bool IsMacFnReturn(const wxKeyEvent& event)
+{
+	// NSEventModifierFlagFunction; macOS sends Fn+Return as keypad Enter
+	const wxUint32 kFnFlag = 1u << 23;
+	return (event.GetKeyCode() == WXK_RETURN || event.GetKeyCode() == WXK_NUMPAD_ENTER)
+		&& (event.GetRawKeyFlags() & kFnFlag) != 0;
+}
+#endif
+
 wx2INPUT_RECORD::wx2INPUT_RECORD(BOOL KeyDown, const wxKeyEvent& event, const KeyTracker &key_tracker)
 {
 	auto key_code = event.GetKeyCode();
@@ -621,6 +631,17 @@ wx2INPUT_RECORD::wx2INPUT_RECORD(BOOL KeyDown, const wxKeyEvent& event, const Ke
 	(void) raw_key_code;
 	if (Event.KeyEvent.wVirtualKeyCode == VK_CLEAR && KeyDown)
 		s_toggle_numlock = !s_toggle_numlock;
+#endif
+
+#ifdef __WXOSX__
+	// Mac keyboards have no Insert key: Fn+Return gives it, modifiers kept
+	// (Fn+Shift+Return = Shift+Ins, Fn+Ctrl+Return = Ctrl+Ins).
+	if (IsMacFnReturn(event)) {
+		Event.KeyEvent.wVirtualKeyCode = VK_INSERT;
+		Event.KeyEvent.wVirtualScanCode = wxKeyCode2WinScanCode(WXK_INSERT, 0);
+		Event.KeyEvent.uChar.UnicodeChar = 0;
+		Event.KeyEvent.dwControlKeyState|= ENHANCED_KEY;
+	}
 #endif
 
 	if (KeyDown || WINPORT(GetTickCount)() - key_tracker.LastKeydownTicks() > 500) {
