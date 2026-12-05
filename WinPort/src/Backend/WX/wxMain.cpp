@@ -1611,7 +1611,11 @@ void WinPortPanel::OnKeyDown( wxKeyEvent& event )
 	const DWORD &dwMods = (ir.Event.KeyEvent.dwControlKeyState
 		& (LEFT_ALT_PRESSED | SHIFT_PRESSED | LEFT_CTRL_PRESSED | RIGHT_CTRL_PRESSED));
 
-	if (event.GetKeyCode() == WXK_RETURN && dwMods == LEFT_ALT_PRESSED) {
+	if (event.GetKeyCode() == WXK_RETURN && dwMods == LEFT_ALT_PRESSED
+#ifdef __WXOSX__
+		&& !IsMacFnReturn(event) // Fn+Alt+Return is Alt+Ins
+#endif
+		) {
 		_resize_pending = RP_INSTANT;
 		//fprintf(stderr, "RP_INSTANT\n");
 		_frame->ShowFullScreen(!_frame->IsFullScreen());
@@ -1647,6 +1651,9 @@ void WinPortPanel::OnKeyDown( wxKeyEvent& event )
 #endif
 			)
 		|| event.GetKeyCode() == WXK_DELETE || event.GetKeyCode() == WXK_RETURN
+#ifdef __WXOSX__
+		|| IsMacFnReturn(event) // Fn+Return -> Insert, see wx2INPUT_RECORD
+#endif
 		|| (event.GetUnicodeKey()==WXK_NONE && !IsForcedCharTranslation(event.GetKeyCode()) && !empty_event))
 	{
 		wxConsoleInputShim::Enqueue(&ir, 1);
