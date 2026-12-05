@@ -1523,6 +1523,56 @@ function MT.test_Delete_Wipe()
   asrt.eq(APanel.ItemCount, 1)
 end
 
+-- far2mac: F5 keeps extended attributes (Finder tags, comments, quarantine): on macOS
+-- System.CopyXAttr and System.UseCOW (an APFS clone) are on by default; also over an
+-- existing file, where a clone cannot be made
+function MT.test_MacCopy()
+  if jit.os ~= "OSX" then return end
+  local src, dst = TmpDir.."/copy-src", TmpDir.."/copy-dst"
+  os.execute("rm -rf '"..src.."' '"..dst.."'; mkdir -p '"..src.."' '"..dst.."'")
+  local function write(path, text)
+    local f = asrt.udata(io.open(path, "w")); f:write(text); f:close()
+  end
+  local function read(path)
+    local f = io.open(path); if not f then return nil end
+    local s = f:read("*a"); f:close(); return s
+  end
+  local function xattr(path)
+    local p = io.popen("xattr -p far2mac.test '"..path.."' 2>/dev/null")
+    local s = p:read("*a"); p:close(); return s
+  end
+  local function copy()
+    asrt.istrue(panel.UpdatePanel(nil,1))
+    asrt.neq(0, Panel.SetPos(0, "a.txt"))
+    Keys("F5")
+    asrt.istrue(Area.Dialog and Dlg.Id==far.Guids.CopyFilesId)
+    Keys("Enter")
+  end
+
+  local PassiveDir = panel.GetPanelDirectory(nil,0).Name
+  asrt.istrue(panel.SetPanelDirectory(nil,0,dst))
+  asrt.istrue(panel.SetPanelDirectory(nil,1,src))
+
+  write(src.."/a.txt", "one")
+  os.execute("xattr -w far2mac.test tag1 '"..src.."/a.txt'")
+  copy()
+  asrt.istrue(Area.Shell)
+  asrt.eq(read(dst.."/a.txt"), "one")
+  asrt.eq(xattr(dst.."/a.txt"), "tag1\n")
+
+  write(src.."/a.txt", "two")
+  os.execute("xattr -w far2mac.test tag2 '"..src.."/a.txt'")
+  copy()
+  asrt.istrue(Area.Dialog and Dlg.Id==far.Guids.CopyOverwriteId)
+  Keys("Enter") -- Overwrite
+  asrt.istrue(Area.Shell)
+  asrt.eq(read(dst.."/a.txt"), "two")
+  asrt.eq(xattr(dst.."/a.txt"), "tag2\n")
+
+  asrt.istrue(panel.SetPanelDirectory(nil,0,PassiveDir))
+  os.execute("rm -rf '"..src.."' '"..dst.."'")
+end
+
 function MT.test_all()
   asrt.istrue(Area.Shell, "Run these tests from the Shell area.")
   asrt.isfalse(APanel.Plugin or PPanel.Plugin, "Run these tests when neither of panels is a plugin panel.")
@@ -1543,6 +1593,7 @@ function MT.test_all()
   MT.test_UserDefinedList()
   MT.test_F3_F4_F8()
   MT.test_Delete_Wipe()
+  MT.test_MacCopy()
 
   MT.Mod_Dialog.test_all()
   MT.Mod_Editor.test_all()

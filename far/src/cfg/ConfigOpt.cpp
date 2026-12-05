@@ -309,11 +309,21 @@ static FARConfig CFG[]
 	{OST_COMMON, NSecSystem, "SudoConfirmModify",            &Opt.SudoConfirmModify, true},
 	{OST_COMMON, NSecSystem, "SudoPasswordExpiration",       &Opt.SudoPasswordExpiration, 15*60},
 
+#ifdef __APPLE__
+	// On Mac, copy as Finder does: an APFS clone where it can be (instant, no extra
+	// space), and with Finder tags, comments, quarantine and other extended attributes
+	{OST_COMMON, NSecSystem, "UseCOW",                       &Opt.CMOpt.UseCOW, true},
+#else
 	{OST_COMMON, NSecSystem, "UseCOW",                       &Opt.CMOpt.UseCOW, false},
+#endif
 	{OST_COMMON, NSecSystem, "SparseFiles",                  &Opt.CMOpt.SparseFiles, false},
 	{OST_COMMON, NSecSystem, "HowCopySymlink",               &Opt.CMOpt.HowCopySymlink, 1},
 	{OST_COMMON, NSecSystem, "WriteThrough",                 &Opt.CMOpt.WriteThrough, false},
+#ifdef __APPLE__
+	{OST_COMMON, NSecSystem, "CopyXAttr",                    &Opt.CMOpt.CopyXAttr, true},
+#else
 	{OST_COMMON, NSecSystem, "CopyXAttr",                    &Opt.CMOpt.CopyXAttr, false},
+#endif
 	{OST_NONE,   NSecSystem, "CopyAccessMode",               &Opt.CMOpt.CopyAccessMode, true},
 	{OST_COMMON, NSecSystem, "MultiCopy",                    &Opt.CMOpt.MultiCopy, false},
 	{OST_COMMON, NSecSystem, "CopyTimeRule",                 &Opt.CMOpt.CopyTimeRule, 3},
