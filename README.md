@@ -65,7 +65,7 @@
 >   (`cmake -S far2mac -B build`, fetching the adapter) or with far2mac
 >   (`-DFAR3_PLUGINS=<plugin dirs>`), into the personal plugins folder
 >   `~/Library/Application Support/far2mac/Plugins`. Ported so far:
->   [farflipper](https://github.com/crom83/farflipper/tree/macos) (Flipper Zero file manager).
+>   [farflipper](https://github.com/crom83/farflipper/blob/master/far2mac/README.md) (Flipper Zero file manager).
 >   See [far3compat/README.md](far3compat/README.md).
 >
 > Notes:
