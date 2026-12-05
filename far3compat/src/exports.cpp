@@ -260,6 +260,11 @@ F3C_EXPORT void WINAPI GetOpenPluginInfoW(HANDLE hPanel, f2::OpenPluginInfo *Inf
 	auto &o = st->Info;
 	o.StructSize = sizeof(o);
 	o.Flags = (DWORD)MapFlags3to2(OPIF_tbl, oi.Flags);
+	// FAR3 turned these three around: on unless the plugin disables them,
+	// while far2m has them off unless the plugin asks (same bits, opposite sense)
+	if (!(oi.Flags & ::OPIF_DISABLEFILTER))       o.Flags |= f2::OPIF_USEFILTER;
+	if (!(oi.Flags & ::OPIF_DISABLESORTGROUPS))   o.Flags |= f2::OPIF_USESORTGROUPS;
+	if (!(oi.Flags & ::OPIF_DISABLEHIGHLIGHTING)) o.Flags |= f2::OPIF_USEHIGHLIGHTING;
 	o.HostFile = st->Pool.Add(oi.HostFile);
 	o.CurDir = st->Pool.Add(oi.CurDir);
 	o.Format = st->Pool.Add(oi.Format);

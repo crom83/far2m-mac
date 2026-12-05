@@ -187,9 +187,8 @@ struct Panel
 			cur_dir+= L'/';
 			cur_dir+= path[i]->name;
 		}
-		if (cur_dir.empty())
-			cur_dir = L"/";
-		title = std::wstring(GetMsg(MTitle)) + L": " + cur_dir;
+		// empty at the root: ".." there closes the panel
+		title = std::wstring(GetMsg(MTitle)) + L": " + (cur_dir.empty() ? L"/" : cur_dir);
 	}
 };
 
