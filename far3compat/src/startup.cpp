@@ -431,7 +431,7 @@ static int __cdecl Sprintf(wchar_t *Buffer, const wchar_t *Format, ...)
 	va_list ap;
 	va_start(ap, Format);
 	// Windows FAR plugins write %s for wide strings
-	int r = vswprintf(Buffer, 0x7fffffff / sizeof(wchar_t), far3compat_fmt::MsvcFormatToPosix(Format).c_str(), ap);
+	int r = far3compat_fmt::PosixVswprintf(Buffer, 0x7fffffff / sizeof(wchar_t), far3compat_fmt::MsvcFormatToPosix(Format).c_str(), ap);
 	va_end(ap);
 	return r;
 }
@@ -440,7 +440,7 @@ static int __cdecl Snprintf(wchar_t *Buffer, size_t Sizebuf, const wchar_t *Form
 {
 	va_list ap;
 	va_start(ap, Format);
-	int r = vswprintf(Buffer, Sizebuf, far3compat_fmt::MsvcFormatToPosix(Format).c_str(), ap);
+	int r = far3compat_fmt::PosixVswprintf(Buffer, Sizebuf, far3compat_fmt::MsvcFormatToPosix(Format).c_str(), ap);
 	va_end(ap);
 	return r;
 }
