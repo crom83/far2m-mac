@@ -216,7 +216,11 @@ F3C_EXPORT HANDLE WINAPI OpenPluginW(int OpenFrom, INT_PTR Item)
 
 	HANDLE h = Far3_OpenW(&oi);
 	if (!h) return INVALID_HANDLE_VALUE;
-	if (h == PANEL_STOP) return F2_PANEL_STOP;
+	// FAR3's PANEL_STOP is INVALID_HANDLE_VALUE, which older FAR3 plugins
+	// return on failure. far2m understands PANEL_STOP only after Analyse and
+	// would make a panel of it anywhere else; elsewhere it means no panel.
+	if (h == PANEL_STOP)
+		return OpenFrom == f2::OPEN_ANALYSE ? F2_PANEL_STOP : INVALID_HANDLE_VALUE;
 	return h;
 }
 #endif
