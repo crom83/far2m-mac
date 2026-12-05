@@ -331,6 +331,24 @@ else()
   message(STATUS "${ColorRed}LUAFAR2M lua plugins disabled due to LUAFAR2M=${LUAFAR2M}${ColorNormal}")
 endif()
 
+# FAR3 plugins through the far3compat adapter (far3compat/README.md).
+# FAR3_PLUGINS: ;-separated plugin source dirs; each one is built from its
+# far2mac/CMakeLists.txt, which calls far3_add_plugin().
+if (NOT DEFINED FAR3COMPAT OR FAR3COMPAT)
+  message(STATUS "FAR3COMPAT adapter enabled")
+  add_subdirectory (far3compat)
+  foreach(dir ${FAR3_PLUGINS})
+    get_filename_component(dir "${dir}" ABSOLUTE BASE_DIR "${CMAKE_SOURCE_DIR}")
+    get_filename_component(name "${dir}" NAME)
+    if (EXISTS "${dir}/far2mac/CMakeLists.txt")
+      message(STATUS "FAR3 plugin ${name} from ${dir}")
+      add_subdirectory ("${dir}/far2mac" "${CMAKE_BINARY_DIR}/far3plugins/${name}")
+    else()
+      message(STATUS "${ColorRed}FAR3 plugin ${dir}: no far2mac/CMakeLists.txt${ColorNormal}")
+    endif()
+  endforeach()
+endif()
+
 if (NOT DEFINED MULTIARC OR MULTIARC)
     message(STATUS "MULTIARC plugin enabled")
 
