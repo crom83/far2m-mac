@@ -23,7 +23,7 @@
 >   panel (copy / move), once turned on in Options > Panel settings.
 > - **Space** on an empty command line opens the current file in macOS **Quick Look**; the preview
 >   follows the panel cursor, like in Finder. On plugin panels (NetRocks, archives) the file is
->   fetched into a temporary folder first, as for Ctrl+Q.
+>   fetched into a temporary folder first, as for Ctrl+Q (files up to 128 MB).
 > - **Finder tools** in the Files menu (F9): Show in Finder, Get Info and Send via AirDrop for the
 >   selected files, Open in Terminal for the panel's folder; **Finder tags**: set them there, see
 >   them as a colored mark before the name, live as they change in Finder.
@@ -37,6 +37,22 @@
 >   long operation or command ends in the background (Options > Notifications settings).
 > - **Location menu (Alt+F1/F2) as in Finder**: volumes Finder hides are left out, volume names
 >   ("Macintosh HD") in the third column, Del ejects a volume like Finder's Eject.
+> - **NetRocks made usable on the Mac** (network panels: SMB, SFTP, FTP, NFS, WebDAV, S3):
+>   - **SMB servers found as Finder finds them**: an SMB site with an empty host lists the
+>     servers of the network via Bonjour, so Macs and NASes show up (the old SMB1/NetBIOS
+>     browsing misses most of them);
+>   - entering a server **asks for login and password** when it needs them, instead of failing
+>     with a directory error;
+>   - **passwords in the macOS Keychain, shared with Finder**: a server Finder already knows
+>     opens without asking; a password typed in NetRocks is saved there (a "Save in Keychain"
+>     checkbox in the login dialog) and Finder uses it too;
+>   - **bookmarks** of such servers and their folders work;
+>   - Quick Look (Space) on NetRocks panels; Ctrl+Q quick view fetches only the start of a file,
+>     so a folder of videos on a NAS doesn't stall far.
+>
+>   The protocols need their libraries from Homebrew (`brew bundle` installs everything from the
+>   `Brewfile`); a protocol whose library is missing is left out of the build, and CMake now warns
+>   about any missing Brewfile formula.
 > - Lua plugins from [**luafar2m**](https://github.com/shmuz/luafar2m) by shmuz (lfsearch, lfhistory,
 >   lf4ed, lftmp, luapanel, polygon, highlight, filegen) are built and bundled together with far2mac.
 >   luafar2m lives unmodified in `luafar2m/` as a git subtree; the build glue is in
