@@ -667,7 +667,7 @@ void FillPSI(::PluginStartupInfo &p, ::FarStandardFunctions &fsf)
 // main thread (Message, AdvControl... from a worker). A no-op off the main
 // thread. far3compat_win32.h calls it while plugin code on the main thread
 // waits, as FAR3 on Windows has no such wait to deadlock on.
-extern "C" __attribute__((visibility("default"))) void far3compat_DispatchMainThreadCalls()
+extern "C" void far3compat_DispatchMainThreadCalls()
 {
 	auto fn = f3c::G().F2FSF.DispatchInterThreadCalls;
 	if (fn)
@@ -680,12 +680,12 @@ extern "C" __attribute__((visibility("default"))) void far3compat_DispatchMainTh
 // box is not drawn over the panels after the operation.
 static std::atomic<int> s_detached_workers{0};
 
-extern "C" __attribute__((visibility("default"))) void far3compat_WorkerDetached(int delta)
+extern "C" void far3compat_WorkerDetached(int delta)
 {
 	s_detached_workers+= delta;
 }
 
-extern "C" __attribute__((visibility("default"))) void far3compat_WaitDetachedWorkers(unsigned ms)
+extern "C" void far3compat_WaitDetachedWorkers(unsigned ms)
 {
 	const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
 	while (s_detached_workers > 0 && std::chrono::steady_clock::now() < until) {

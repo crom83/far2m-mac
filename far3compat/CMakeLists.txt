@@ -6,6 +6,9 @@
 project(far3compat CXX)
 
 set(FAR3COMPAT_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE INTERNAL "")
+# far2m's tree: also when a plugin builds far3compat on its own (standalone.cmake)
+get_filename_component(FAR2M_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/.. ABSOLUTE)
+set(FAR2M_ROOT ${FAR2M_ROOT} CACHE INTERNAL "")
 
 # FAR3 plugins go to far2mac's personal plugins folder (Options > Plugins
 # configuration > personal plugins path; this is its default on macOS), one
@@ -24,9 +27,9 @@ target_compile_features(far3compat_core PUBLIC cxx_std_17)
 target_compile_definitions(far3compat_core PUBLIC WINPORT_DIRECT UNICODE FAR_DONT_USE_INTERNALS)
 target_include_directories(far3compat_core
 	PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
-	        ${CMAKE_SOURCE_DIR}/WinPort
-	PRIVATE ${CMAKE_SOURCE_DIR}/far/far2sdk
-	        ${CMAKE_SOURCE_DIR}/utils/include)
+	        ${FAR2M_ROOT}/WinPort
+	        ${FAR2M_ROOT}/utils/include
+	PRIVATE ${FAR2M_ROOT}/far/far2sdk)
 target_link_libraries(far3compat_core PUBLIC utils)
 
 # far3_add_plugin(<name>
@@ -56,7 +59,7 @@ function(far3_add_plugin NAME)
 	add_library(${NAME} MODULE ${P_SOURCES} ${FAR3COMPAT_DIR}/src/exports.cpp)
 	target_link_libraries(${NAME} PRIVATE far3compat_core ${P_LIBS})
 	target_include_directories(${NAME} PRIVATE
-		${FAR3COMPAT_DIR}/include ${FAR3COMPAT_DIR}/src ${CMAKE_SOURCE_DIR}/far/far2sdk ${P_INCLUDES})
+		${FAR3COMPAT_DIR}/include ${FAR3COMPAT_DIR}/src ${FAR2M_ROOT}/far/far2sdk ${P_INCLUDES})
 	target_compile_definitions(${NAME} PRIVATE ${have} ${P_DEFINES})
 	# Every plugin source sees far3compat.h first (Win32 gaps, export renames).
 	target_compile_options(${NAME} PRIVATE
