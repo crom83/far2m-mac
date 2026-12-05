@@ -17,6 +17,8 @@ typedef DWORD COLORREF;
 #endif
 
 #ifdef __cplusplus
+#include "far3compat_win32.h"
+
 inline int lstrlenW(const wchar_t *s) { return s ? (int)wcslen(s) : 0; }
 inline wchar_t *lstrcpynW(wchar_t *dst, const wchar_t *src, int n)
 {
