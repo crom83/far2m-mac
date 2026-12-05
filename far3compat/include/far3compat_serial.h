@@ -117,6 +117,20 @@ inline std::string ComPortDevice(int n)
 	return (n >= 1 && (size_t)n <= devs.size()) ? devs[n - 1] : std::string();
 }
 
+// F3C_SERIAL_TRACE=1 in the environment dumps the traffic to stderr
+inline void Trace(const char *dir, const void *buf, DWORD n)
+{
+	static const bool on = getenv("F3C_SERIAL_TRACE") != nullptr;
+	if (!on)
+		return;
+	fprintf(stderr, "[serial %s %u]", dir, (unsigned)n);
+	for (DWORD i = 0; i < n; ++i) {
+		const unsigned char c = ((const unsigned char *)buf)[i];
+		if (c >= 0x20 && c < 0x7f) fprintf(stderr, "%c", c); else fprintf(stderr, "\\x%02x", c);
+	}
+	fprintf(stderr, "\n");
+}
+
 struct Serial : Object
 {
 	int fd = -1;
@@ -221,6 +235,7 @@ struct Serial : Object
 			done+= (DWORD)r;
 		}
 		if (got) *got = done;
+		{ char l[32]; snprintf(l, sizeof l, "rd %u of", (unsigned)n); Trace(l, buf, done); }
 		return TRUE;
 	}
 
@@ -241,6 +256,7 @@ struct Serial : Object
 			done+= (DWORD)r;
 		}
 		if (put) *put = done;
+		Trace("wr", buf, done);
 		return TRUE;
 	}
 };
