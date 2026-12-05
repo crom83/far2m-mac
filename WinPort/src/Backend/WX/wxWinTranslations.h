@@ -41,6 +41,10 @@ public:
 
 ///////////////
 
+#ifdef __WXOSX__
+bool IsMacFnReturn(const wxKeyEvent& event);
+#endif
+
 struct wx2INPUT_RECORD : INPUT_RECORD
 {
 	wx2INPUT_RECORD(BOOL KeyDown, const wxKeyEvent& event, const KeyTracker &key_tracker);
