@@ -1,0 +1,59 @@
+#!/bin/bash
+# After a pull request is merged on GitHub: tidy up the local clone.
+#
+# - fetches origin and prunes remote branches that are gone (GitHub deletes a
+#   PR's branch on merge);
+# - deletes local branches already merged into origin/master
+#   (master, dev and the current branch stay);
+# - deletes branches on origin that are merged into master but still there;
+# - fast-forwards local master to origin/master;
+# - merges origin/master into dev and pushes dev (dev is merge-only: never
+#   rebased or force-pushed).
+#
+# Unmerged branches are never touched. -n shows what would be done.
+set -euo pipefail
+
+dry=
+[ "${1:-}" = "-n" ] && dry=echo
+
+cd "$(git rev-parse --show-toplevel)"
+current=$(git branch --show-current)
+
+git fetch --prune origin
+
+echo "== local branches merged into origin/master"
+for b in $(git branch --format='%(refname:short)' --merged origin/master); do
+	case "$b" in master|dev|"$current") continue;; esac
+	$dry git branch -d "$b"
+done
+
+echo "== branches on origin merged into master"
+for b in $(git branch -r --format='%(refname:short)' --merged origin/master | grep '^origin/'); do
+	name=${b#origin/}
+	case "$name" in master|dev|HEAD|origin) continue;; esac
+	$dry git push origin --delete "$name"
+done
+
+echo "== master"
+if [ "$current" = master ]; then
+	$dry git merge --ff-only origin/master
+else
+	$dry git fetch . origin/master:master
+fi
+
+echo "== dev"
+if git show-ref -q --verify refs/heads/dev && [ -n "$(git rev-list -1 dev..origin/master)" ]; then
+	if [ "$current" = dev ]; then
+		$dry git merge --no-edit origin/master
+	else
+		# merge in a temporary worktree, so the current branch and files stay as they are
+		wt=$(mktemp -d)
+		$dry git worktree add -q "$wt" dev
+		$dry git -C "$wt" merge --no-edit origin/master
+		$dry git worktree remove "$wt"
+		[ -z "$dry" ] || rmdir "$wt"
+	fi
+	$dry git push origin dev
+else
+	echo "dev already has origin/master"
+fi
