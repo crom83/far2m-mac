@@ -44,6 +44,16 @@ else
 fi
 
 echo "== dev"
+# dev is also pushed from elsewhere (other clones, temporary worktrees):
+# catch up with origin/dev first, or the push below is rejected
+if git show-ref -q --verify refs/heads/dev && git show-ref -q --verify refs/remotes/origin/dev \
+		&& [ -n "$(git rev-list -1 dev..origin/dev)" ]; then
+	if [ "$current" = dev ]; then
+		$dry git merge --ff-only origin/dev
+	else
+		$dry git fetch . origin/dev:dev
+	fi
+fi
 if git show-ref -q --verify refs/heads/dev && [ -n "$(git rev-list -1 dev..origin/master)" ]; then
 	if [ "$current" = dev ]; then
 		$dry git merge --no-edit origin/master
