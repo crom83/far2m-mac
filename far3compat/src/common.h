@@ -14,10 +14,74 @@
 #include <memory>
 #include <mutex>
 
+// far2m's own declarations keep their names: drop the Far3_* renames that
+// far3compat.h (force-included) has set, and set them again for plugin.hpp
+#undef AnalyseW
+#undef CloseAnalyseW
+#undef ClosePanelW
+#undef CompareW
+#undef ConfigureW
+#undef DeleteFilesW
+#undef ExitFARW
+#undef FreeFindDataW
+#undef GetFilesW
+#undef GetFindDataW
+#undef GetGlobalInfoW
+#undef GetOpenPanelInfoW
+#undef GetPluginInfoW
+#undef MakeDirectoryW
+#undef OpenW
+#undef ProcessDialogEventW
+#undef ProcessEditorEventW
+#undef ProcessEditorInputW
+#undef ProcessPanelEventW
+#undef ProcessHostFileW
+#undef ProcessPanelInputW
+#undef ProcessConsoleInputW
+#undef ProcessSynchroEventW
+#undef ProcessViewerEventW
+#undef PutFilesW
+#undef SetDirectoryW
+#undef SetFindListW
+#undef SetStartupInfoW
+#undef GetContentFieldsW
+#undef GetContentDataW
+#undef FreeContentDataW
 namespace f2 {
 #include <farplug-wide.h>
 #include <farkeys.h>
 }
+#define AnalyseW              Far3_AnalyseW
+#define CloseAnalyseW         Far3_CloseAnalyseW
+#define ClosePanelW           Far3_ClosePanelW
+#define CompareW              Far3_CompareW
+#define ConfigureW            Far3_ConfigureW
+#define DeleteFilesW          Far3_DeleteFilesW
+#define ExitFARW              Far3_ExitFARW
+#define FreeFindDataW         Far3_FreeFindDataW
+#define GetFilesW             Far3_GetFilesW
+#define GetFindDataW          Far3_GetFindDataW
+#define GetGlobalInfoW        Far3_GetGlobalInfoW
+#define GetOpenPanelInfoW     Far3_GetOpenPanelInfoW
+#define GetPluginInfoW        Far3_GetPluginInfoW
+#define MakeDirectoryW        Far3_MakeDirectoryW
+#define OpenW                 Far3_OpenW
+#define ProcessDialogEventW   Far3_ProcessDialogEventW
+#define ProcessEditorEventW   Far3_ProcessEditorEventW
+#define ProcessEditorInputW   Far3_ProcessEditorInputW
+#define ProcessPanelEventW    Far3_ProcessPanelEventW
+#define ProcessHostFileW      Far3_ProcessHostFileW
+#define ProcessPanelInputW    Far3_ProcessPanelInputW
+#define ProcessConsoleInputW  Far3_ProcessConsoleInputW
+#define ProcessSynchroEventW  Far3_ProcessSynchroEventW
+#define ProcessViewerEventW   Far3_ProcessViewerEventW
+#define PutFilesW             Far3_PutFilesW
+#define SetDirectoryW         Far3_SetDirectoryW
+#define SetFindListW          Far3_SetFindListW
+#define SetStartupInfoW       Far3_SetStartupInfoW
+#define GetContentFieldsW     Far3_GetContentFieldsW
+#define GetContentDataW       Far3_GetContentDataW
+#define FreeContentDataW      Far3_FreeContentDataW
 
 // far2m macros that FAR3 SDK defines differently: keep far2m values under
 // F2_* names, then drop them so plugin.hpp can define its own.

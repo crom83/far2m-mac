@@ -7,6 +7,12 @@ project(far3compat CXX)
 
 set(FAR3COMPAT_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE INTERNAL "")
 
+# FAR3 plugins go to far2mac's personal plugins folder (Options > Plugins
+# configuration > personal plugins path; this is its default on macOS), one
+# folder per plugin. far2m finds them there like any other plugin.
+set(FAR2MAC_USER_PLUGINS_DIR "$ENV{HOME}/Library/Application Support/far2mac/Plugins"
+	CACHE PATH "Where far3_add_plugin() puts the plugins it builds")
+
 add_library(far3compat_core STATIC
 	src/startup.cpp
 	src/panels.cpp
@@ -33,7 +39,7 @@ target_link_libraries(far3compat_core PUBLIC utils)
 #     [LANG <files...>]              .lng/.hlf files to install next to the plugin
 #     [LIBS <libs...>])
 #
-# The result is installed as Plugins/<name>/plug/<name>.far-plug-wide.
+# The result is built as ${FAR2MAC_USER_PLUGINS_DIR}/<name>/<name>.far-plug-wide.
 function(far3_add_plugin NAME)
 	cmake_parse_arguments(P "" "DEF" "SOURCES;INCLUDES;DEFINES;LANG;LIBS" ${ARGN})
 
@@ -56,7 +62,7 @@ function(far3_add_plugin NAME)
 		"SHELL:-include ${FAR3COMPAT_DIR}/include/far3compat.h"
 		-fvisibility=hidden)
 	set_target_properties(${NAME} PROPERTIES
-		LIBRARY_OUTPUT_DIRECTORY "${INSTALL_DIR}/Plugins/${NAME}/plug"
+		LIBRARY_OUTPUT_DIRECTORY "${FAR2MAC_USER_PLUGINS_DIR}/${NAME}"
 		PREFIX ""
 		SUFFIX ".far-plug-wide")
 	if (APPLE)
@@ -66,6 +72,11 @@ function(far3_add_plugin NAME)
 	foreach(f ${P_LANG})
 		get_filename_component(fn ${f} NAME)
 		add_custom_command(TARGET ${NAME} POST_BUILD
-			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${f} "${INSTALL_DIR}/Plugins/${NAME}/plug/${fn}")
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${f} "${FAR2MAC_USER_PLUGINS_DIR}/${NAME}/${fn}")
 	endforeach()
 endfunction()
+
+# Far3Test: checks the adapter (far3compat/test/Far3Test). -DFAR3TEST=no to skip.
+if (NOT DEFINED FAR3TEST OR FAR3TEST)
+	add_subdirectory(test/Far3Test)
+endif()

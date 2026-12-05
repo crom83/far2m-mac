@@ -726,6 +726,13 @@ void ConfigOptSanitize()
 	if (Opt.strWordDiv.IsEmpty())
 		Opt.strWordDiv = WordDiv0;
 
+#ifdef __APPLE__
+	// Personal plugins (e.g. FAR3 ones built with far3compat) live in the
+	// usual macOS place for app data unless the user picked another folder
+	if (Opt.LoadPlug.strPersonalPluginsPath.IsEmpty())
+		Opt.LoadPlug.strPersonalPluginsPath = (GetMyHome() + "/Library/Application Support/far2mac/Plugins").c_str();
+#endif
+
 	// Исключаем случайное стирание разделителей
 	if (Opt.XLat.strWordDivForXlat.IsEmpty())
 		Opt.XLat.strWordDivForXlat = WordDivForXlat0;
