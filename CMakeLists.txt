@@ -334,7 +334,8 @@ endif()
 # FAR3 plugins through the far3compat adapter (far3compat/README.md).
 # FAR3_PLUGINS: ;-separated plugin source dirs; each one is built from its
 # far2mac/CMakeLists.txt, which calls far3_add_plugin().
-if (NOT DEFINED FAR3COMPAT OR FAR3COMPAT)
+# On by default on macOS only (far2mac); elsewhere -DFAR3COMPAT=yes.
+if ((APPLE AND NOT DEFINED FAR3COMPAT) OR FAR3COMPAT)
   message(STATUS "FAR3COMPAT adapter enabled")
   add_subdirectory (far3compat)
   foreach(dir ${FAR3_PLUGINS})
