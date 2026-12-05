@@ -19,6 +19,7 @@
 #include <wctype.h>
 #include <new>
 #include <string>
+#include <WideMB.h>
 
 #ifndef _T
 #define _T(x) L##x
@@ -44,6 +45,9 @@ class CString
 {
 	wchar_t *m_p = nullptr; // malloc'ed, NUL-terminated, or nullptr for empty
 
+	// char strings are UTF-8 in far2m (not the locale's: far2mac started from
+	// the Finder may run with the C locale)
+	void AssignMB(const char *s) { Assign(MB2Wide(s)); }
 	void Assign(const wchar_t *s, size_t n)
 	{
 		wchar_t *p = nullptr;
@@ -65,17 +69,9 @@ public:
 	CString(const wchar_t *s) { if (s) Assign(s, wcslen(s)); }
 	CString(const wchar_t *s, int n) { if (s && n > 0) Assign(s, wcsnlen(s, n)); }
 	CString(wchar_t ch, int repeat = 1) { if (repeat > 0) Assign(std::wstring(repeat, ch)); }
-	CString(const char *s)
-	{
-		if (s) {
-			std::wstring w(strlen(s) + 1, L'\0');
-			const size_t n = mbstowcs(&w[0], s, w.size());
-			if (n != (size_t)-1) {
-				w.resize(n);
-				Assign(w);
-			}
-		}
-	}
+	CString(const char *s) { if (s) AssignMB(s); }
+	// the first n chars of s (ATL: in the ANSI code page; here UTF-8)
+	CString(const char *s, int n) { if (s && n > 0) AssignMB(std::string(s, strnlen(s, n)).c_str()); }
 	CString(const unsigned char *s) : CString((const char *)s) {}
 	CString(const std::wstring &s) { Assign(s); }
 	~CString() { free(m_p); }
