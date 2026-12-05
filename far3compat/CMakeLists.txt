@@ -37,11 +37,12 @@ target_link_libraries(far3compat_core PUBLIC utils)
 #                                    FAR3 SDK, so a bundled old plugin.hpp is shadowed)
 #     [DEFINES <defs...>]
 #     [LANG <files...>]              .lng/.hlf files to install next to the plugin
-#     [LIBS <libs...>])
+#     [LIBS <libs...>]
+#     [OPTIONS <compiler flags...>]) e.g. -fdelayed-template-parsing for MSVC-style templates
 #
 # The result is built as ${FAR2MAC_USER_PLUGINS_DIR}/<name>/<name>.far-plug-wide.
 function(far3_add_plugin NAME)
-	cmake_parse_arguments(P "" "DEF" "SOURCES;INCLUDES;DEFINES;LANG;LIBS" ${ARGN})
+	cmake_parse_arguments(P "" "DEF" "SOURCES;INCLUDES;DEFINES;LANG;LIBS;OPTIONS" ${ARGN})
 
 	file(STRINGS ${P_DEF} def_lines)
 	set(have)
@@ -60,7 +61,8 @@ function(far3_add_plugin NAME)
 	# Every plugin source sees far3compat.h first (Win32 gaps, export renames).
 	target_compile_options(${NAME} PRIVATE
 		"SHELL:-include ${FAR3COMPAT_DIR}/include/far3compat.h"
-		-fvisibility=hidden)
+		-fvisibility=hidden
+		${P_OPTIONS})
 	set_target_properties(${NAME} PROPERTIES
 		LIBRARY_OUTPUT_DIRECTORY "${FAR2MAC_USER_PLUGINS_DIR}/${NAME}"
 		PREFIX ""
