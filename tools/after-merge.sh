@@ -24,7 +24,9 @@ git fetch --prune origin
 echo "== local branches merged into origin/master"
 for b in $(git branch --format='%(refname:short)' --merged origin/master); do
 	case "$b" in master|dev|"$current") continue;; esac
-	$dry git branch -d "$b"
+	# -D: merged into origin/master is checked above; -d would compare with
+	# HEAD or with the branch's upstream, which is gone after the merge
+	$dry git branch -D "$b"
 done
 
 echo "== branches on origin merged into master"
