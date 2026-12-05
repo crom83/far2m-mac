@@ -514,3 +514,8 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
         message(STATUS "far2mac.app will be signed with '${MACOS_CODESIGN_IDENTITY}'")
     endif()
 endif()
+
+# macOS: warn about Brewfile formulas that are not installed (last, to be seen)
+if (APPLE)
+    include(${CMAKE_SOURCE_DIR}/cmake/BrewfileCheck.cmake)
+endif()
