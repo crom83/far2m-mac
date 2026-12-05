@@ -1,0 +1,17 @@
+EXPORTS
+	GetGlobalInfoW
+	SetStartupInfoW
+	GetPluginInfoW
+	OpenW
+	ClosePanelW
+	ConfigureW
+	GetOpenPanelInfoW
+	GetFindDataW
+	FreeFindDataW
+	SetDirectoryW
+	MakeDirectoryW
+	DeleteFilesW
+	GetFilesW
+	PutFilesW
+	ProcessPanelInputW
+	ExitFARW
