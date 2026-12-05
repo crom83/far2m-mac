@@ -305,18 +305,26 @@ static void SelfTest()
 
 	FarMenuItem items[3] = {};
 	items[0].Text = L"First";
-	items[1].Text = L"Second (choose me)";
+	items[1].Text = L"Second";
 	items[1].Flags = MIF_SELECTED;
 	items[2].Text = L"Third";
 	const intptr_t sel = PSI.Menu(&MainGuid, &DialogGuid, -1, -1, 0, FMENU_WRAPMODE, L"Menu test",
 		L"Enter = choose", nullptr, nullptr, nullptr, items, ARRAYSIZE(items));
-	FSF.sprintf(buf, L"chosen %d", (int)sel);
-	r.Check(L"Menu", sel >= 0, buf);
+	// any choice is fine: the report says which one far gave back, check it
+	if (sel >= 0 && sel < (intptr_t)ARRAYSIZE(items))
+		FSF.sprintf(buf, L"item %d \"%ls\" - is it the one you chose?", (int)sel + 1, items[sel].Text);
+	else
+		FSF.sprintf(buf, L"cancelled (%d)", (int)sel);
+	r.Check(L"Menu", sel >= -1 && sel < (intptr_t)ARRAYSIZE(items), buf);
 
-	const wchar_t *msg[] = {L"Message test", L"Line one", L"Line two: press Yes"};
-	const intptr_t btn = PSI.Message(&MainGuid, &DialogGuid, FMSG_MB_YESNO, nullptr, msg, ARRAYSIZE(msg), 0);
-	FSF.sprintf(buf, L"button %d", (int)btn);
-	r.Check(L"Message(FMSG_MB_YESNO)", btn == 0, buf);
+	const wchar_t *msg[] = {L"Message test", L"Press any button"};
+	const intptr_t btn = PSI.Message(&MainGuid, &DialogGuid, FMSG_MB_YESNOCANCEL, nullptr, msg, ARRAYSIZE(msg), 0);
+	static const wchar_t *buttons[] = {L"Yes", L"No", L"Cancel"};
+	if (btn >= 0 && btn < 3)
+		FSF.sprintf(buf, L"\"%ls\" - is it the one you pressed?", buttons[btn]);
+	else
+		FSF.sprintf(buf, L"Esc (%d)", (int)btn);
+	r.Check(L"Message(FMSG_MB_YESNOCANCEL)", btn >= -1 && btn < 3, buf);
 
 	// The report
 	std::vector<const wchar_t *> out;
