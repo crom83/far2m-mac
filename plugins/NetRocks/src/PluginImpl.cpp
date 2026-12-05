@@ -1,7 +1,9 @@
 #include <vector>
+#include <algorithm>
 #include <mutex>
 #include <wchar.h>
 #include <limits.h>
+#include <strings.h>
 #include "Globals.h"
 #include <utils.h>
 #include "SitesConfig.h"
@@ -323,7 +325,28 @@ int PluginImpl::SetDirectoryInternal(const wchar_t *Dir, int OpMode)
 			return FALSE;
 		}
 
+#ifdef __APPLE__
+		// A connection opened by URL rather than by site (e.g. a server entered
+		// from the SMB network listing) shows its path as "smb:server/dir", and
+		// that is what bookmarks keep: take it as URL, not as a site name.
+		// Sites are named alike by default ("smb:*", "smb:user@host"), so a
+		// site of that name wins.
+		bool is_url = false;
 		if (dir_mb[0] != '<') {
+			const size_t colon = dir_mb.find(':');
+			const size_t slash = dir_mb.find('/');
+			is_url = colon != std::string::npos && colon > 0 && (slash == std::string::npos || colon < slash)
+				&& ProtocolInfoLookup(dir_mb.substr(0, colon).c_str()) != nullptr;
+			if (is_url) {
+				const std::string &site = dir_mb.substr(0, slash);
+				const auto &sites = SitesConfig(_sites_cfg_location).EnumSites();
+				is_url = std::find(sites.begin(), sites.end(), site) == sites.end();
+			}
+		}
+		if (dir_mb[0] != '<' && !is_url) {
+#else
+		if (dir_mb[0] != '<') {
+#endif
 			size_t p = dir_mb.find('/');
 			if (p != std::string::npos) {
 				dir_mb.insert(p, 1, '>');
@@ -368,6 +391,13 @@ int PluginImpl::SetDirectoryInternal(const wchar_t *Dir, int OpMode)
 	}
 
 
+#ifdef __APPLE__
+	const int smb_server_entered = EnterSMBNetworkServer(Dir, OpMode);
+	if (smb_server_entered >= 0) {
+		return smb_server_entered;
+	}
+#endif
+
 	std::vector<std::string> components;
 	StrExplode(components, Wide2MB(Dir), "/");
 
@@ -401,6 +431,58 @@ int PluginImpl::SetDirectoryInternal(const wchar_t *Dir, int OpMode)
 	_location.path = saved_path;
 	return FALSE;
 }
+
+#ifdef __APPLE__
+// SMB site with no host lists the servers of the network. Entering one of them
+// opens a connection of its own to smb://server: libsmbclient needs the login
+// of that server, and only a new connection makes NetRocks ask for it - the way
+// Finder does. If the connection fails or login is cancelled, nothing changes.
+// Returns -1 if Dir is not such a server, else SetDirectory's result.
+int PluginImpl::EnterSMBNetworkServer(const wchar_t *Dir, int OpMode)
+{
+	IHost::Identity identity;
+	_remote->GetIdentity(identity);
+	if (strcasecmp(identity.protocol.c_str(), "smb") != 0 || !identity.host.empty()
+	 || !_location.path.components.empty()) {
+		return -1;
+	}
+
+	std::string server = Wide2MB(Dir);
+	while (!server.empty() && server.back() == '/') {
+		server.pop_back();
+	}
+	if (server.empty() || server == "." || server == ".." || server[0] == '~'
+	 || server.find_first_of("/@:") != std::string::npos) {
+		return -1;
+	}
+
+	std::string url = "smb://";
+	if (!identity.username.empty()) {
+		url+= identity.username;
+		url+= '@';
+	}
+	url+= server;
+
+	Location new_location;
+	if (!new_location.FromString(StrWide2MB(_standalone_config), url)) {
+		NR_ERR("can't parse '%s'", url.c_str());
+		return FALSE;
+	}
+
+	std::shared_ptr<IHost> new_remote = OpConnect(0, StrWide2MB(_standalone_config), new_location).Do();
+	if (!new_remote) {
+		NR_ERR("connect to '%s' failed", url.c_str());
+		return FALSE; // stay in the network listing
+	}
+
+	DismissRemoteHost();
+	_location = new_location;
+	_remote = new_remote;
+	_wea_state = std::make_shared<WhatOnErrorState>();
+	ValidateLocationDirectory(OpMode);
+	return TRUE;
+}
+#endif
 
 bool PluginImpl::ValidateLocationDirectory(int OpMode)
 {

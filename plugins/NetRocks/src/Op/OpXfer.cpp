@@ -514,6 +514,13 @@ bool OpXfer::FileCopyLoop(const std::string &path_src, const std::string &path_d
 		if (!_io_buf.Size())
 			throw std::runtime_error("No buffer - no file");
 
+#ifdef __APPLE__
+		// Ctrl+Q quick view shows only the start of a file: don't pull whole
+		// videos over the network for it, on every cursor move
+		const unsigned long long quickview_limit = 1024 * 1024;
+		const bool quickview = (_op_mode & OPM_QUICKVIEW) != 0 && info.size > quickview_limit;
+#endif
+
 		for (unsigned long long transfer_msec = 0, initial_complete = file_complete;;) {
 			indicted = _base_host.get();
 			size_t ask_piece = _io_buf.Size();
@@ -522,6 +529,16 @@ bool OpXfer::FileCopyLoop(const std::string &path_src, const std::string &path_d
 				// but ask by one extra byte more to properly detect file being grew while copied
 				ask_piece = (info.size - file_complete) + 1;
 			}
+#ifdef __APPLE__
+			if (quickview) {
+				if (file_complete >= quickview_limit) {
+					indicted = _dst_host.get();
+					writer->WriteComplete();
+					break;
+				}
+				ask_piece = std::min<size_t>(ask_piece, quickview_limit - file_complete);
+			}
+#endif
 
 			std::chrono::milliseconds msec = TimeMSNow();
 

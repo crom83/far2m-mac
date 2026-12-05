@@ -11,6 +11,11 @@
 
 #include "ProtocolSMB.h"
 #include "NMBEnum.h"
+#ifdef __APPLE__
+# include <future>
+# include <strings.h>
+# include "BonjourEnum.h"
+#endif
 
 std::shared_ptr<IProtocol> CreateProtocol(const std::string &protocol, const std::string &host, unsigned int port,
 	const std::string &username, const std::string &password, const std::string &options, int fd_ipc_recv)
@@ -84,6 +89,22 @@ ProtocolSMB::ProtocolSMB(const std::string &host, unsigned int port,
 	}
 
 	//TODO: smb_workgroup = ;
+
+#ifdef __APPLE__
+	// libsmbclient logs in lazily, so a wrong or missing password surfaced only
+	// later as a failed directory listing. Probe the server now: an auth error
+	// here makes NetRocks ask for login and password, as Finder does.
+	if (!_host.empty()) {
+		const std::string &root = RootedPath(std::string());
+		const int dir = smbc_opendir(root.c_str());
+		if (dir >= 0) {
+			smbc_closedir(dir);
+		} else if (errno == EACCES || errno == EPERM) {
+			NR_ERR("smbc_opendir('%s') denied, %d: %s", root.c_str(), errno, strerror(errno));
+			throw ProtocolAuthFailedError();
+		}
+	}
+#endif
 }
 
 ProtocolSMB::~ProtocolSMB()
@@ -381,6 +402,11 @@ public:
 
 		const auto enum_by = (unsigned int)protocol->_protocol_options.GetInt("EnumBy", 0xff);
 
+#ifdef __APPLE__
+		// Finder's way: Macs and most NASes announce SMB only via Bonjour.
+		auto bonjour = std::async(std::launch::async, BonjourEnumSMBHosts, 2000);
+#endif
+
 		std::unique_ptr<NMBEnum> nmb_enum;
 		if (enum_by & 2) {
 			nmb_enum.reset(new NMBEnum(smb_workgroup));
@@ -396,8 +422,10 @@ public:
 				}
 			} catch (std::exception &ex) {
 				NR_ERR("%s", ex.what());
+#ifndef __APPLE__ // on macOS Bonjour results are still to come
 				if (!nmb_enum)
 					throw;
+#endif
 			}
 		}
 
@@ -408,6 +436,22 @@ public:
 				_net.emplace(i.first, file_info);
 			}
 		}
+
+#ifdef __APPLE__
+		for (const auto &host : bonjour.get()) {
+			// drop the NetBIOS name of the same server: HOST vs host.local
+			const std::string short_name = host.substr(0, host.find('.'));
+			for (auto it = _net.begin(); it != _net.end(); ) {
+				if (strcasecmp(it->first.c_str(), short_name.c_str()) == 0)
+					it = _net.erase(it);
+				else
+					++it;
+			}
+			FileInformation file_info{};
+			file_info.mode = S_IFDIR | DEFAULT_ACCESS_MODE_DIRECTORY;
+			_net.emplace(host, file_info);
+		}
+#endif
 
 		protocol->_cached_net = _net;
 	}

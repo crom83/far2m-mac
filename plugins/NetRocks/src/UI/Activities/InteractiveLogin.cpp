@@ -19,9 +19,9 @@
 
 class InteractiveLoginDialog : BaseDialog
 {
-	int _i_dblbox, _i_username, _i_password, _i_connect;
+	int _i_dblbox, _i_username, _i_password, _i_connect, _i_save = -1;
 public:
-	InteractiveLoginDialog(const std::string &display_name, unsigned int retry)
+	InteractiveLoginDialog(const std::string &display_name, unsigned int retry, bool with_save)
 	{
 		_i_dblbox = _di.SetBoxTitleItem(retry ? MLoginAuthRetryTitle : MLoginAuthTitle);
 		_di.SetLine(2);
@@ -35,6 +35,11 @@ public:
 		_di.NextLine();
 		_di.AddAtLine(DI_TEXT, 5,24, 0, MPassword);
 		_i_password = _di.AddAtLine(DI_PSWEDIT, 28,48, 0, "");
+
+		if (with_save) {
+			_di.NextLine();
+			_i_save = _di.AddAtLine(DI_CHECKBOX, 5,48, 0, MLoginSaveToKeychain);
+		}
 
 		_di.NextLine();
 		_di.AddAtLine(DI_TEXT, 4,49, DIF_BOXCOLOR | DIF_SEPARATOR);
@@ -54,8 +59,10 @@ public:
 		SetDefaultDialogControl(_i_connect);
 	}
 
-	bool Ask(std::string &username, std::string &password)
+	bool Ask(std::string &username, std::string &password, bool *save)
 	{
+		if (_i_save != -1)
+			SetCheckedDialogControl(_i_save, *save);
 		TextToDialogControl(_i_username, username);
 		TextToDialogControl(_i_password, password);
 
@@ -66,12 +73,14 @@ public:
 
 		TextFromDialogControl(_i_username, username);
 		TextFromDialogControl(_i_password, password);
+		if (_i_save != -1)
+			*save = IsCheckedDialogControl(_i_save);
 		//fprintf(stderr, "username='%s', password='%s'\n", username.c_str(), password.c_str());
 		return true;
 	}
 };
 
-bool InteractiveLogin(const std::string &display_name, unsigned int retry, std::string &username, std::string &password)
+bool InteractiveLogin(const std::string &display_name, unsigned int retry, std::string &username, std::string &password, bool *save)
 {
-	return InteractiveLoginDialog(display_name, retry).Ask(username, password);
+	return InteractiveLoginDialog(display_name, retry, save != nullptr).Ask(username, password, save);
 }
