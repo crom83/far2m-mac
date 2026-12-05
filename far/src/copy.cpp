@@ -2747,7 +2747,9 @@ int ShellCopy::ShellCopyFile(const wchar_t *SrcName, const FAR_FIND_DATA_EX &Src
 
 	try {
 #if defined(COW_SUPPORTED) && defined(__APPLE__)
-		if (Flags.USECOW) {
+		// Not when appending; a clone needs a free name, so over an existing file (EEXIST)
+		// the usual copy does it, as it opens the file for writing in place
+		if (Flags.USECOW && !Append) {
 			const std::string mbSrc = Wide2MB(SrcName);
 			const std::string &mbDest = strDestName.GetMB();
 			int r = clonefile(mbSrc.c_str(), mbDest.c_str(), 0);
@@ -2762,7 +2764,7 @@ int ShellCopy::ShellCopyFile(const wchar_t *SrcName, const FAR_FIND_DATA_EX &Src
 			}
 
 			ErrnoSaver ErSr;
-			if (ErSr.Get() != EXDEV && ErSr.Get() != ENOTSUP)
+			if (ErSr.Get() != EXDEV && ErSr.Get() != ENOTSUP && ErSr.Get() != EEXIST)
 				throw ErSr;
 
 			fprintf(stderr, "Skip CoW errno=%d for '%s' -> '%s'\n", ErSr.Get(), mbSrc.c_str(),
