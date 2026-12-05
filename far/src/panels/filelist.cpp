@@ -3571,6 +3571,85 @@ long FileList::SelectFiles(int Mode, const wchar_t *Mask)
 	return workCount;
 }
 
+#ifdef __APPLE__
+namespace {
+	// The plugin file copied for Quick Look: which item it is and where it lies
+	struct QuickLookTemp
+	{
+		PHPTR plugin = nullptr;
+		FARString dir, name, copy;
+		uint64_t size = 0;
+		FILETIME mtime{};
+	} s_ql_temp;
+}
+
+void FileList::QuickLookCleanup()
+{
+	if (!s_ql_temp.copy.IsEmpty())
+		DeleteFileWithFolder(s_ql_temp.copy);
+	s_ql_temp = QuickLookTemp();
+}
+
+std::string FileList::QuickLookFile()
+{
+	if (!IsVisible() || FileCount <= 0 || CurFile < 0 || CurFile >= FileCount)
+		return std::string();
+
+	FileListItem *CurPtr = ListData[CurFile];
+	if (TestParentFolderName(CurPtr->strName))
+		return std::string();
+
+	if (PanelMode != PLUGIN_PANEL || CtrlObject->Plugins.UseFarCommand(hPlugin, PLUGIN_FARGETFILE)) {
+		// real file: plugins with real names may give full paths
+		FARString strPath;
+		if (CurPtr->strName.At(0) != L'/') {
+			strPath = strCurDir;
+			AddEndSlash(strPath);
+		}
+		strPath+= CurPtr->strName;
+		return strPath.GetMB();
+	}
+
+	// whole file has to be copied: no previews of big videos over the network
+	const uint64_t QuickLookCopyLimit = 128ull * 1024 * 1024;
+	if ((CurPtr->FileAttr & FILE_ATTRIBUTE_DIRECTORY) || CurPtr->FileSize > QuickLookCopyLimit)
+		return std::string();
+
+	if (s_ql_temp.plugin == hPlugin && s_ql_temp.dir == strCurDir && s_ql_temp.name == CurPtr->strName
+			&& s_ql_temp.size == CurPtr->FileSize
+			&& s_ql_temp.mtime.dwLowDateTime == CurPtr->WriteTime.dwLowDateTime
+			&& s_ql_temp.mtime.dwHighDateTime == CurPtr->WriteTime.dwHighDateTime) {
+		return s_ql_temp.copy.GetMB(); // already copied
+	}
+
+	QuickLookCleanup();
+
+	FARString strTempDir, strFileName = CurPtr->strName;
+	if (!FarMkTempEx(strTempDir))
+		return std::string();
+	apiCreateDirectory(strTempDir, nullptr);
+
+	PluginPanelItem PanelItem;
+	FileListToPluginItem(CurPtr, &PanelItem);
+	// not OPM_QUICKVIEW: NetRocks fetches only the start of a file for it
+	const bool Result = CtrlObject->Plugins.GetFile(hPlugin, &PanelItem, strTempDir, strFileName,
+			OPM_SILENT | OPM_VIEW);
+	FreePluginPanelItem(&PanelItem);
+	if (!Result) {
+		apiRemoveDirectory(strTempDir);
+		return std::string();
+	}
+
+	s_ql_temp.plugin = hPlugin;
+	s_ql_temp.dir = strCurDir;
+	s_ql_temp.name = CurPtr->strName;
+	s_ql_temp.size = CurPtr->FileSize;
+	s_ql_temp.mtime = CurPtr->WriteTime;
+	s_ql_temp.copy = strFileName;
+	return strFileName.GetMB();
+}
+#endif
+
 void FileList::UpdateViewPanel()
 {
 	Panel *AnotherPanel = CtrlObject->Cp()->GetAnotherPanel(this);

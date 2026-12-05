@@ -333,4 +333,6 @@ enum LanguageID
 	MAWSProxyUsername,
 	MAWSProxyPassword,
 
+	MLoginSaveToKeychain,
+
 };

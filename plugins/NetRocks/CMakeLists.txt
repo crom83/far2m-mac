@@ -144,6 +144,9 @@ if (LIBSMBCLIENT_FOUND AND ((NOT DEFINED NR_SMB) OR NR_SMB))
     target_link_libraries(NetRocks-SMB utils ${LIBSMBCLIENT_LIBRARIES})
     target_include_directories(NetRocks-SMB PRIVATE src ${LIBSMBCLIENT_INCLUDE_DIRS})
     target_compile_options(NetRocks-SMB PUBLIC -Wno-deprecated-declarations)
+    if (APPLE)
+        target_sources(NetRocks-SMB PRIVATE src/Protocol/SMB/BonjourEnum.cpp)
+    endif()
     set_target_properties(NetRocks-SMB
         PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${INSTALL_DIR}/Plugins/NetRocks/plug"
@@ -234,6 +237,10 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_FAR_HAS_NAMELESS_UNIONS")
 add_library (NetRocks MODULE ${SOURCES})
 
 target_link_libraries(NetRocks utils far2m)
+if (APPLE)
+    target_sources(NetRocks PRIVATE src/Host/Keychain.cpp)
+    target_link_libraries(NetRocks "-framework Security" "-framework CoreFoundation")
+endif()
 
 target_include_directories(NetRocks PRIVATE src)
 target_include_directories(NetRocks PRIVATE ${CMAKE_SOURCE_DIR}/WinPort)
