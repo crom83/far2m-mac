@@ -7,6 +7,8 @@
 // defines F3C_HAVE_<Far3Export> for each export listed in the plugin's .def.
 
 #include "common.h"
+#include <utils.h>
+#include <stdlib.h>
 
 // FAR3 declarations are now in as Far3_*; below, the plain names are far2m's.
 #undef AnalyseW
@@ -145,6 +147,19 @@ F3C_EXPORT void WINAPI SetStartupInfoW(const f2::PluginStartupInfo *Info)
 	g.F2FSF = *Info->FSF;
 	g.F2Info.FSF = &g.F2FSF;
 	if (Info->ModuleName) g.ModuleName = Info->ModuleName;
+	// FAR3 tells plugins where to keep their files through %FARPROFILE%
+	// (roaming) and %FARLOCALPROFILE% (local); far2m's are its config and
+	// cache dirs (with -u, the profile's).
+	if (!getenv("FARPROFILE")) {
+		std::string d = InMyConfig();
+		while (d.size() > 1 && d.back() == '/') d.pop_back();
+		setenv("FARPROFILE", d.c_str(), 0);
+	}
+	if (!getenv("FARLOCALPROFILE")) {
+		std::string d = InMyCache();
+		while (d.size() > 1 && d.back() == '/') d.pop_back();
+		setenv("FARLOCALPROFILE", d.c_str(), 0);
+	}
 	FillPSI(g.F3Info, g.F3FSF);
 #ifdef F3C_HAVE_SetStartupInfoW
 	Far3_SetStartupInfoW(&g.F3Info);
@@ -186,7 +201,24 @@ F3C_EXPORT HANDLE WINAPI OpenPluginW(int OpenFrom, INT_PTR Item)
 
 	::OpenCommandLineInfo cl{};
 	::OpenDlgPluginData dlg{};
+	::AnalyseInfo ai{};
+	::OpenAnalyseInfo oai{};
 	switch (OpenFrom) {
+		case f2::OPEN_ANALYSE: {
+			// after AnalyseW: the file and the handle AnalyseW returned
+			auto *o2 = (const f2::OpenAnalyseInfo *)Item;
+			if (!o2 || !o2->Info) return INVALID_HANDLE_VALUE;
+			ai.StructSize = sizeof(ai);
+			ai.FileName = o2->Info->FileName;
+			ai.Buffer = const_cast<void *>(o2->Info->Buffer);
+			ai.BufferSize = o2->Info->BufferSize;
+			ai.OpMode = MapFlags2to3(OPM_tbl, o2->Info->OpMode);
+			oai.StructSize = sizeof(oai);
+			oai.Info = &ai;
+			oai.Handle = o2->Handle;
+			oi.Data = (intptr_t)&oai;
+			break;
+		}
 		case f2::OPEN_COMMANDLINE:
 			cl.StructSize = sizeof(cl);
 			cl.CommandLine = (const wchar_t *)Item;
@@ -222,6 +254,35 @@ F3C_EXPORT HANDLE WINAPI OpenPluginW(int OpenFrom, INT_PTR Item)
 	if (h == PANEL_STOP)
 		return OpenFrom == f2::OPEN_ANALYSE ? F2_PANEL_STOP : INVALID_HANDLE_VALUE;
 	return h;
+}
+#endif
+
+// FAR3: AnalyseW returns nullptr when the file is not the plugin's; far2m
+// expects INVALID_HANDLE_VALUE then.
+#ifdef F3C_HAVE_AnalyseW
+F3C_EXPORT HANDLE WINAPI AnalyseW(const f2::AnalyseInfo *Info)
+{
+	WorkersGuard workers_guard;
+	if (!Info) return INVALID_HANDLE_VALUE;
+	::AnalyseInfo ai{};
+	ai.StructSize = sizeof(ai);
+	ai.FileName = Info->FileName;
+	ai.Buffer = const_cast<void *>(Info->Buffer);
+	ai.BufferSize = Info->BufferSize;
+	ai.OpMode = MapFlags2to3(OPM_tbl, Info->OpMode);
+	HANDLE h = Far3_AnalyseW(&ai);
+	return h ? h : INVALID_HANDLE_VALUE;
+}
+#endif
+
+#ifdef F3C_HAVE_CloseAnalyseW
+F3C_EXPORT void WINAPI CloseAnalyseW(const f2::CloseAnalyseInfo *Info)
+{
+	if (!Info) return;
+	::CloseAnalyseInfo ci{};
+	ci.StructSize = sizeof(ci);
+	ci.Handle = Info->Handle;
+	Far3_CloseAnalyseW(&ci);
 }
 #endif
 

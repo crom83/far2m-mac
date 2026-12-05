@@ -10,6 +10,9 @@ structures into far2m's (constants are mapped by name, see
   gaps WinPort lacks (`far3compat_win32.h`: threads, mutexes, heap, lstr*;
   `far3compat_serial.h`: COM ports on `/dev/cu.usbmodem*`), MSVC printf
   formats (`far3compat_format.h`), `initguid.h`.
+- `%FARPROFILE%` and `%FARLOCALPROFILE%` are set, as FAR3 does, to far2m's
+  config and cache folders (the profile's, with `-u`). `AnalyseW` and
+  `CloseAnalyseW` work: a plugin can open files by Enter/Ctrl+PgDn.
 - `atl/` is a small ATL shim (`CString`, `CSimpleArray`, `CSimpleMap`).
 - `test/Far3Test` is a FAR3 plugin that checks the adapter (`-DFAR3TEST=no`
   skips it).
