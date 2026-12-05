@@ -3610,7 +3610,9 @@ std::string FileList::QuickLookFile()
 		return strPath.GetMB();
 	}
 
-	if (CurPtr->FileAttr & FILE_ATTRIBUTE_DIRECTORY)
+	// whole file has to be copied: no previews of big videos over the network
+	const uint64_t QuickLookCopyLimit = 128ull * 1024 * 1024;
+	if ((CurPtr->FileAttr & FILE_ATTRIBUTE_DIRECTORY) || CurPtr->FileSize > QuickLookCopyLimit)
 		return std::string();
 
 	if (s_ql_temp.plugin == hPlugin && s_ql_temp.dir == strCurDir && s_ql_temp.name == CurPtr->strName
@@ -3629,8 +3631,9 @@ std::string FileList::QuickLookFile()
 
 	PluginPanelItem PanelItem;
 	FileListToPluginItem(CurPtr, &PanelItem);
+	// not OPM_QUICKVIEW: NetRocks fetches only the start of a file for it
 	const bool Result = CtrlObject->Plugins.GetFile(hPlugin, &PanelItem, strTempDir, strFileName,
-			OPM_SILENT | OPM_VIEW | OPM_QUICKVIEW);
+			OPM_SILENT | OPM_VIEW);
 	FreePluginPanelItem(&PanelItem);
 	if (!Result) {
 		apiRemoveDirectory(strTempDir);
